@@ -1,0 +1,113 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createNotification, getSupabaseAdmin, recordAudit } from "@meninges/db/server";
+import { requireAdminSession } from "@/lib/session";
+
+const clientSchema = z.object({
+  businessName: z.string().trim().min(2, "Enter the business name.").max(160),
+  businessType: z.string().trim().max(80).optional(),
+});
+
+export async function createClient(formData: FormData): Promise<void> {
+  const { db: admin, user } = await requireAdminSession();
+  const parsed = clientSchema.safeParse({
+    businessName: formData.get("businessName"),
+    businessType: formData.get("businessType") || undefined,
+  });
+  if (!parsed.success) {
+    redirect(`/clients?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Invalid client.")}`);
+  }
+  const { data: client, error } = await admin
+    .from("clients")
+    .insert({
+      business_name: parsed.data.businessName,
+      business_type: parsed.data.businessType ?? null,
+      created_by: user.id,
+    })
+    .select("id")
+    .single();
+  if (error || !client) {
+    redirect(`/clients?error=${encodeURIComponent("Could not create the client.")}`);
+  }
+  await recordAudit(admin, {
+    actorUserId: user.id,
+    clientId: client.id,
+    action: "admin.client_created",
+    entityType: "client",
+    entityId: client.id,
+  });
+  revalidatePath("/clients");
+  redirect("/clients?created=1");
+}
+
+export async function inviteClientMember(formData: FormData): Promise<void> {
+  const { db: admin, user } = await requireAdminSession();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const clientId = String(formData.get("clientId") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !clientId) {
+    redirect(`/clients?error=${encodeURIComponent("Enter a valid invitation email.")}`);
+  }
+
+  const { data: client } = await admin
+    .from("clients")
+    .select("id,business_name")
+    .eq("id", clientId)
+    .maybeSingle<{ id: string; business_name: string }>();
+  if (!client) redirect(`/clients?error=${encodeURIComponent("Client not found.")}`);
+
+  const { data: existing } = await admin
+    .from("invitations")
+    .select("id")
+    .eq("client_id", clientId)
+    .ilike("email", email)
+    .is("accepted_at", null)
+    .limit(1)
+    .maybeSingle();
+
+  if (!existing) {
+    const { error } = await admin.from("invitations").insert({
+      client_id: clientId,
+      email,
+      role: "owner",
+      created_by: user.id,
+    });
+    if (error) redirect(`/clients?error=${encodeURIComponent("Could not create the invitation.")}`);
+    await recordAudit(admin, {
+      actorUserId: user.id,
+      clientId,
+      action: "admin.client_invited",
+      entityType: "invitation",
+      entityId: clientId,
+      metadata: { email },
+    });
+  }
+
+  revalidatePath("/clients");
+  redirect(`/clients?invited=${encodeURIComponent(email)}`);
+}
+
+export async function adminNotifyClient(formData: FormData): Promise<void> {
+  const { db: admin, user } = await requireAdminSession();
+  const clientId = String(formData.get("clientId") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const body = String(formData.get("body") ?? "").trim();
+  if (!clientId || title.length < 2) return;
+  await createNotification(admin, {
+    clientId,
+    title: title.slice(0, 120),
+    body: body.slice(0, 500) || undefined,
+    type: "admin_message",
+  });
+  await recordAudit(admin, {
+    actorUserId: user.id,
+    clientId,
+    action: "admin.notification_sent",
+    entityType: "notification",
+    entityId: clientId,
+  });
+  revalidatePath("/clients");
+  redirect("/clients?notified=1");
+}

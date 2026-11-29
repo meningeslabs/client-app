@@ -1,0 +1,173 @@
+# Development log — Meninges Labs
+
+Cumulative progress document. Verify items before marking them complete.
+
+## Project status
+
+- **Current phase:** Phase 13 — Quality assurance (foundation through contracts/admin implemented)
+- **Overall completion estimate:** ~75% of the specified surface; external verification pending
+- **Branch:** `main`
+- **Latest verified commit:** pending initial commit
+- **Latest verified deployment:** none — Vercel/GitHub credentials not available
+- **Verified locally (2026-11-29):** `npm run typecheck` ✅ · `npm run test` ✅ 13 tests · `npm run build:client` ✅ · `npm run build:admin` ✅
+
+Legend: `[x]` completed and verified · `[~]` implemented, not verified against live services · `[!]` blocked · `[ ]` not started
+
+## Phase tracker
+
+### Phase 1 — Foundation
+- [x] Repository inspection (empty except brand assets)
+- [x] Monorepo: `apps/client`, `apps/admin`, `packages/ui`, `packages/db`
+- [x] Strict TypeScript + Next.js 15 + Tailwind v4 foundation
+- [x] Design tokens and reusable UI primitives
+- [x] Responsive app shells, mobile bottom navigation, desktop sidebar
+- [x] Environment example and local development configuration
+
+### Phase 2 — Authentication
+- [~] Supabase Auth integration (server/browser clients, middleware refresh)
+- [~] Google OAuth button and redirect
+- [~] Email magic-link authentication
+- [~] Callback + onboarding routing
+- [~] Protected routes and session refresh
+- [~] Client membership resolution
+- [ ] Live OAuth/email verification (blocked: no credentials)
+
+### Phase 3 — Onboarding
+- [~] First-login workspace creation
+- [~] Profile/business setup
+- [~] Invitation and unclaimed-offer association
+- [ ] Live duplicate-prevention test (blocked: no database)
+
+### Phase 4 — Dashboard
+- [x] Greeting adapted to IST
+- [x] Real-data summary cards
+- [x] Projects overview
+- [x] Recent activity from notifications
+- [x] Upcoming payments
+- [x] Responsive layout/loading/error states
+
+### Phase 5 — Projects
+- [x] Project listing and working filters
+- [x] Project detail with type-aware sections
+- [x] AI agent metrics and call history UI
+- [x] Website/software/automation/digital service views
+- [x] Payments, offer, subscription and support panels
+
+### Phase 6 — Offers
+- [x] Offer listing and filters
+- [x] Offer detail with scope, deliverables, features, exclusions
+- [x] Pricing + GST presentation
+- [x] Offer expiry states
+- [x] Server-side offer acceptance
+- [x] Revision policy display
+
+### Phase 7 — Contracts
+- [x] Contract template + configurable terms
+- [x] Admin offer/contract builder
+- [x] Contract document reader with contents and progress
+- [x] Explicit dual consent
+- [x] Server-authoritative signature + version/hash binding
+- [x] Inserted company signature image, clearly distinguished
+- [~] Orderly execution flow (implemented; live test pending)
+- [x] Audit trail with hash chaining
+- [x] PDF generation (on demand, authorized)
+- [x] Payment gate (server-enforced)
+- [ ] Device biometric/WebAuthn signing (documented limitation, intentionally not fabricated)
+- [!] Legal review of template (external requirement)
+
+### Phase 8 — Billing & payments
+- [x] Billing summary, pending payments, history, subscriptions
+- [x] Razorpay order creation route
+- [x] Server-side checkout verification
+- [x] Webhook signature + idempotency records
+- [x] Idempotent settlement path
+- [x] Project/subscription transitions on verified payment
+- [~] Razorpay test-mode end-to-end (blocked: no credentials)
+- [ ] Persisted invoices/receipts (download not implemented)
+
+### Phase 9 — Notifications
+- [x] Real notification list from DB
+- [x] Unread/read handling (server actions)
+- [x] Mark all read
+- [x] Related navigation
+- [x] Empty/loading/error coverage
+
+### Phase 10 — Settings
+- [x] Settings overview
+- [x] Profile/business update
+- [x] Security/session information and global sign-out
+- [x] Notification preferences
+- [x] Privacy Policy draft
+- [x] Terms & Conditions draft
+- [x] Support page (configurable contact)
+- [x] About page
+
+### Phase 11 — PWA
+- [x] Manifest + installable icons
+- [x] Versioned service worker, static caching, offline fallback
+- [x] Install prompt with cooldown and iOS guidance
+- [x] Standalone detection
+- [x] Sensitive/API routes excluded from caching
+- [ ] Live install test on iOS/Android/desktop
+- [ ] Lighthouse PWA audit
+
+### Phase 12 — Backend & security
+- [x] Full schema migration with enums, FKs, checks, indexes
+- [x] RLS on all client tables
+- [x] Client write denial for commercial/payment records
+- [x] Immutability triggers for executed contracts/signatures/audit
+- [x] Server-side authorization on every sensitive action
+- [x] Webhook signature/event uniqueness
+- [x] Service-role key server-only
+- [ ] Live RLS cross-client tests (blocked: no database)
+- [ ] CSP, rate limiting, monitoring (pending)
+
+### Phase 13 — Quality assurance
+- [x] TypeScript passes for both apps
+- [x] Production builds pass for both apps
+- [x] 13 unit tests pass (money, contract hash, signatures, redirect safety)
+- [~] Contract workflow UI verified by build/typecheck, not live end-to-end
+- [ ] Auth/payment/contract integration tests against staging
+- [ ] Responsive manual verification at specified widths
+- [ ] Accessibility audit (keyboard/screen reader)
+- [ ] Performance/Lighthouse audit
+
+### Phase 14 — GitHub & deployment
+- [ ] Repository initialised/committed (in progress at time of writing)
+- [ ] Pushed to `https://github.com/meningeslabs/client-app` (blocked: credentials)
+- [ ] Vercel client project + `app.meninges.com`
+- [ ] Vercel admin project + `admin.meninges.com`
+- [ ] Production env vars and callbacks
+- [ ] Production build/deployment verification
+
+## Change history
+
+### 2026-11-29 — Initial implementation
+- Created monorepo and design system matching the supplied palette and typography direction.
+- Built client routes: landing, login, callback, verify, onboarding, dashboard, projects, project detail, offers, offer detail, billing, billing detail, notifications, settings and legal pages.
+- Implemented passwordless/Google auth, workspace onboarding and invitation/offer linking.
+- Added SQL schema with RLS, indexes, immutability and audit infrastructure.
+- Implemented offer acceptance, versioned contract publication, full agreement reader, dual consent, electronic signature record, hash binding, audit chain, payment gate, authorized PDF generation.
+- Implemented Razorpay order/verify/webhook architecture with idempotent settlement.
+- Built admin portal foundation: restricted login, dashboard, offers, offer builder, contract publication/review, clients/invitations.
+- Added PWA manifest, service worker, offline page and install prompt.
+- Added README, context file, legal review checklist and unit tests.
+- Verified locally: typecheck ✅, 13 tests ✅, client build ✅, admin build ✅.
+- **Not verified:** Supabase RLS/auth, Razorpay test mode, Sarvam webhook, Vercel deploy, GitHub push.
+
+## Known blockers
+- Supabase project URL/keys not provided.
+- Razorpay test/live keys and webhook secret not provided.
+- Google OAuth credentials not provided.
+- GitHub/Vercel access not available in this environment.
+- No legal review of agreement clauses or policies.
+
+## Next development tasks
+1. Apply migration to a staging Supabase project; run cross-client RLS tests.
+2. Configure Google/email auth and test callback/onboarding/invitation claim.
+3. Run Razorpay test-mode payment + webhook retry/idempotency test.
+4. Configure company details and publish a test agreement end-to-end.
+5. Configure Sarvam webhook against verified provider documentation.
+6. Add admin project milestone/status management, persisted PDFs, invoices.
+7. Add CSP + rate limiting; run accessibility and performance audits.
+8. Commit and push verified changes; create both Vercel projects and verify domains.

@@ -1,0 +1,7 @@
+/** Only allow same-origin absolute paths. */
+export function safeNextPath(value: string | null | undefined, fallback = "/dashboard") {
+  if (!value) return fallback;
+  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
+  if (value.startsWith("/login") || value.startsWith("/auth")) return fallback;
+  return value;
+}

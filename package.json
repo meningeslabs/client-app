@@ -1,0 +1,26 @@
+{
+  "name": "meninges-labs",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:client": "npm run dev -w @meninges/client",
+    "dev:admin": "npm run dev -w @meninges/admin",
+    "build": "npm run build -w @meninges/client && npm run build -w @meninges/admin",
+    "build:client": "npm run build -w @meninges/client",
+    "build:admin": "npm run build -w @meninges/admin",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

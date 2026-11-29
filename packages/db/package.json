@@ -1,0 +1,26 @@
+{
+  "name": "@meninges/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./client": "./src/client.ts",
+    "./middleware": "./src/middleware.ts",
+    "./types": "./src/types.ts",
+    "./money": "./src/money.ts",
+    "./contract": "./src/contract.ts",
+    "./payments": "./src/payments.ts",
+    "./signatures": "./src/signatures.ts",
+    "./sarvam": "./src/sarvam.ts"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "next": ">=15"
+  }
+}

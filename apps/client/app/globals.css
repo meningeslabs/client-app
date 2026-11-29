@@ -1,0 +1,2 @@
+/* App-level additions that must load after the shared design tokens. */
+@import "@meninges/ui/globals.css";

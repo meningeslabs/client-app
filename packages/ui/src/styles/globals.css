@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+@source "../";
+
+/* ---------------------------------------------------------------------------
+   Meninges Labs design tokens. Every colour, radius and motion value used by
+   the product comes from here — no scattered hex values in components.
+--------------------------------------------------------------------------- */
+:root {
+  --background: #f7f0e6;
+  --foreground: #171717;
+  --surface: #ffffff;
+  --surface-foreground: #171717;
+  --surface-muted: #fbf7f0;
+  --primary: #b84b19;
+  --primary-foreground: #fff8f1;
+  --primary-soft: #f6e3d5;
+  --secondary: #263b59;
+  --secondary-foreground: #f5f7fa;
+  --muted: #efe6d9;
+  --muted-foreground: #6b6359;
+  --accent: #64748b;
+  --accent-foreground: #ffffff;
+  --border: #e4d9c9;
+  --border-strong: #d5c6b1;
+  --input: #d9cbb7;
+  --ring: #b84b19;
+  --success: #2f6b4f;
+  --success-soft: #e4efe8;
+  --warning: #8a5b12;
+  --warning-soft: #f7ead0;
+  --error: #a3302b;
+  --error-soft: #f8e2e0;
+  --info: #263b59;
+  --info-soft: #e4eaf2;
+
+  --radius-xs: 6px;
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+
+  --shadow-card: 0 1px 2px rgba(23, 23, 23, 0.04), 0 8px 24px -18px rgba(23, 23, 23, 0.25);
+  --shadow-lift: 0 2px 4px rgba(23, 23, 23, 0.05), 0 18px 40px -24px rgba(23, 23, 23, 0.3);
+  --shadow-dialog: 0 24px 80px -32px rgba(23, 23, 23, 0.45);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-muted: var(--surface-muted);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --shadow-dialog: var(--shadow-dialog);
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading), Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  input, textarea, select, button {
+    font: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .card-surface {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .grid-lines {
+    background-image:
+      linear-gradient(to right, rgba(23, 23, 23, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(23, 23, 23, 0.045) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse at center, black 10%, transparent 75%);
+  }
+
+  .text-gradient-warm {
+    background: linear-gradient(96deg, var(--primary), #d9834f 55%, var(--secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .scrollbar-slim {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  .prose-agreement {
+    color: #262626;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .prose-agreement h2 {
+    font-size: 1.125rem;
+    margin: 2rem 0 0.5rem;
+  }
+
+  .prose-agreement p {
+    margin: 0 0 0.875rem;
+  }
+
+  .prose-agreement ul {
+    margin: 0 0 1rem 1.15rem;
+    list-style: disc;
+  }
+
+  .prose-agreement li {
+    margin-bottom: 0.35rem;
+  }
+}
+
+@keyframes ml-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ml-ambient {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(2%, -3%, 0) scale(1.06); }
+}
+
+@keyframes ml-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-up {
+  animation: ml-fade-up var(--duration-slow) var(--ease-out) both;
+}
+
+.animate-ambient {
+  animation: ml-ambient 18s ease-in-out infinite;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--muted) 25%, var(--surface-muted) 50%, var(--muted) 75%);
+  background-size: 200% 100%;
+  animation: ml-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient { animation: none; }
+}
