@@ -73,6 +73,9 @@ export async function acceptOffer(offerId: string): Promise<ActionResult> {
   if (!session) return { ok: false, error: "Your session has expired. Sign in again." };
   const { ctx, admin } = session;
   const clientId = ctx.client!.id;
+  if (!["owner", "admin"].includes(ctx.membership?.role ?? "")) {
+    return { ok: false, error: "Only a workspace owner or admin can accept offers." };
+  }
 
   const { data: offer } = await admin
     .from("offers")
@@ -211,6 +214,9 @@ export async function signContract(input: {
   const clientId = ctx.client!.id;
 
   const signerName = input.signerName.trim();
+  if (!["owner", "admin"].includes(ctx.membership?.role ?? "")) {
+    return { ok: false, error: "Only a workspace owner or admin can sign agreements." };
+  }
   if (!input.consentAgreement || !input.consentElectronic) {
     return { ok: false, error: "Both consent confirmations are required to sign." };
   }

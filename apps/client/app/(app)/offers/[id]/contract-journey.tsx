@@ -146,7 +146,9 @@ export function ContractJourney({
                       </p>
                       <p className="mt-1 font-display text-[24px]">{formatINR(offer.advancePaise)}</p>
                     </div>
-                    <Badge tone="warning">Due now</Badge>
+                    <Badge tone={payment.status === "successful" ? "success" : "warning"}>
+                      {payment.status === "successful" ? "Paid" : "Due now"}
+                    </Badge>
                   </div>
                   {payment.status === "successful" ? (
                     <Alert tone="success" className="mt-3">Advance payment verified. Your project is now in progress.</Alert>

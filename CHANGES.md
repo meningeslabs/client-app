@@ -7,8 +7,9 @@ Cumulative progress document. Verify items before marking them complete.
 - **Current phase:** Phase 13 — Quality assurance (foundation through contracts/admin implemented)
 - **Overall completion estimate:** ~75% of the specified surface; external verification pending
 - **Branch:** `main`
-- **Latest verified commit:** pending initial commit
+- **Latest verified commit:** `faa8fd7` — feat: build client portal, contracts and admin foundation
 - **Latest verified deployment:** none — Vercel/GitHub credentials not available
+- **GitHub push:** blocked — `403` permission denied for `meningeslabs/client-app` as user `shaikaakif`; remote is configured
 - **Verified locally (2026-11-29):** `npm run typecheck` ✅ · `npm run test` ✅ 13 tests · `npm run build:client` ✅ · `npm run build:admin` ✅
 
 Legend: `[x]` completed and verified · `[~]` implemented, not verified against live services · `[!]` blocked · `[ ]` not started
@@ -133,8 +134,9 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 - [ ] Performance/Lighthouse audit
 
 ### Phase 14 — GitHub & deployment
-- [ ] Repository initialised/committed (in progress at time of writing)
-- [ ] Pushed to `https://github.com/meningeslabs/client-app` (blocked: credentials)
+- [x] Repository initialised and committed locally (`faa8fd7`)
+- [x] Origin configured: `https://github.com/meningeslabs/client-app`
+- [!] Pushed to remote — blocked: HTTP 403, no permission for this account
 - [ ] Vercel client project + `app.meninges.com`
 - [ ] Vercel admin project + `admin.meninges.com`
 - [ ] Production env vars and callbacks
@@ -153,7 +155,10 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 - Added PWA manifest, service worker, offline page and install prompt.
 - Added README, context file, legal review checklist and unit tests.
 - Verified locally: typecheck ✅, 13 tests ✅, client build ✅, admin build ✅.
+- Verified runtime smoke (production client build, no Supabase env): `/`, `/auth/login` and `/settings/privacy` return 200; `/dashboard` redirects to `/auth/login?next=/dashboard`; login displays the missing-configuration notice.
+- Created local commit `faa8fd7` and configured origin `https://github.com/meningeslabs/client-app`.
 - **Not verified:** Supabase RLS/auth, Razorpay test mode, Sarvam webhook, Vercel deploy, GitHub push.
+- Push attempted and blocked: remote returned HTTP 403 (permission denied for this GitHub account). No successful push is claimed.
 
 ## Known blockers
 - Supabase project URL/keys not provided.

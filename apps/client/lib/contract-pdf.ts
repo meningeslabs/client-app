@@ -51,8 +51,9 @@ export async function generateContractPdf(input: {
   snapshot: ContractSnapshot;
   status: string;
   signatures: ContractSignature[];
+  contentHash: string;
 }): Promise<Uint8Array> {
-  const { snapshot, status, signatures } = input;
+  const { snapshot, status, signatures, contentHash } = input;
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${snapshot.contractNumber} — Services Agreement`);
   pdf.setAuthor(snapshot.provider.legalName || "Meninges Labs");
@@ -262,10 +263,9 @@ export async function generateContractPdf(input: {
 
   y = providerLineY - 48;
   ensure(50);
-  page.drawText(`Document hash (SHA-256): ${snapshot.contractNumber}-${snapshot.version}`, { x: MARGIN, y, size: 7, font: mono, color: muted });
-  y -= 12;
-  const hashLine = signatures[0]?.document_hash ?? "";
-  page.drawText(hashLine, { x: MARGIN, y, size: 6.3, font: mono, color: muted });
+  page.drawText("Document hash (SHA-256)", { x: MARGIN, y, size: 6.5, font: bold, color: muted });
+  y -= 11;
+  page.drawText(contentHash, { x: MARGIN, y, size: 6.3, font: mono, color: muted });
   y -= 16;
   page.drawText(`Template ${snapshot.template} v${snapshot.templateVersion} · Generated ${formatIst(snapshot.generatedAt)} · Timezone Asia/Kolkata`, {
     x: MARGIN,

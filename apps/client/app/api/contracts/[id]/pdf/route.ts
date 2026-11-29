@@ -35,6 +35,7 @@ export async function GET(
     snapshot: contract.content_snapshot,
     status: contract.status,
     signatures: signatures ?? [],
+    contentHash: contract.content_hash,
   });
 
   const filename = `${contract.contract_number.replace(/[^A-Za-z0-9-]/g, "")}.pdf`;
