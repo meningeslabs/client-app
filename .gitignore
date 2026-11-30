@@ -40,3 +40,8 @@ coverage/
 
 # misc
 *.pem
+
+.vercel
+
+# supabase cli scratch
+supabase/.temp/

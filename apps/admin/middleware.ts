@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { refreshSession } from "@meninges/db/middleware";
 
-const protectedPrefixes = ["/dashboard", "/offers", "/contracts", "/clients"];
+const protectedPrefixes = ["/dashboard", "/mira", "/offers", "/contracts", "/clients", "/calls"];
 
 export async function middleware(request: NextRequest) {
   const { response, user } = await refreshSession(request);

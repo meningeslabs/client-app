@@ -10,7 +10,7 @@ import {
   Input,
   PageHeader,
   Select,
-  buttonStyles,
+  SubmitButton,
 } from "@meninges/ui";
 import { requireAdminSession } from "@/lib/session";
 import { formatDate } from "@/lib/format";
@@ -114,10 +114,10 @@ export default async function AdminClientsPage({
                         className="h-9 flex-1 rounded-[8px] border border-input bg-surface px-3 text-[12px] focus:border-primary focus:outline-none"
                         aria-label={`Invite email for ${client.business_name}`}
                       />
-                      <button type="submit" className={buttonStyles({ variant: "outline", size: "sm" })}>
+                      <SubmitButton variant="outline" size="sm" pendingLabel="Inviting">
                         <Send className="size-3.5" aria-hidden />
                         Invite
-                      </button>
+                      </SubmitButton>
                     </form>
 
                     <form action="/clients" className="hidden">
@@ -151,10 +151,10 @@ export default async function AdminClientsPage({
                     <option value="other">Other</option>
                   </Select>
                 </Field>
-                <button type="submit" className={buttonStyles({ size: "sm", className: "w-full" })}>
+                <SubmitButton size="sm" className="w-full" pendingLabel="Creating workspace">
                   <Plus className="size-3.5" aria-hidden />
                   Create workspace
-                </button>
+                </SubmitButton>
               </form>
             </CardBody>
           </Card>

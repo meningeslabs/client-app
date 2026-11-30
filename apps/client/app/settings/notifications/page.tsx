@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BellRing, Save } from "lucide-react";
-import { Alert, Button, Card, CardBody, CardHeader, PageHeader } from "@meninges/ui";
+import { Alert, Card, CardBody, CardHeader, PageHeader, SubmitButton } from "@meninges/ui";
 import { requireWorkspace } from "@/lib/session";
 import { updateNotificationPreferences } from "./actions";
 
@@ -63,10 +63,10 @@ export default async function NotificationSettingsPage({
             Email delivery depends on your provider configuration. Critical payment and agreement
             notices cannot be disabled.
           </p>
-          <Button type="submit">
+          <SubmitButton pendingLabel="Saving preferences">
             <Save className="size-4" aria-hidden />
             Save preferences
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     </div>

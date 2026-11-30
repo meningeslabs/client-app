@@ -13,7 +13,8 @@
     "./contract": "./src/contract.ts",
     "./payments": "./src/payments.ts",
     "./signatures": "./src/signatures.ts",
-    "./sarvam": "./src/sarvam.ts"
+    "./sarvam": "./src/sarvam.ts",
+    "./sarvam-webhook": "./src/sarvam-webhook.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

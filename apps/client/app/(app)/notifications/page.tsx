@@ -6,6 +6,7 @@ import {
   Card,
   EmptyState,
   PageHeader,
+  SubmitButton,
   buttonStyles,
   cn,
 } from "@meninges/ui";
@@ -76,10 +77,10 @@ export default async function NotificationsPage() {
               <Badge tone={unread.length ? "primary" : "neutral"}>{unread.length} unread</Badge>
               {unread.length > 0 ? (
                 <form action={markAllNotificationsRead}>
-                  <button type="submit" className={buttonStyles({ variant: "outline", size: "sm" })}>
+                  <SubmitButton variant="outline" size="sm" pendingLabel="Updating">
                     <Check className="size-3.5" aria-hidden />
                     Mark all read
-                  </button>
+                  </SubmitButton>
                 </form>
               ) : null}
             </div>
@@ -123,9 +124,14 @@ export default async function NotificationsPage() {
                         {!notification.read_at ? (
                           <form action={markNotificationRead}>
                             <input type="hidden" name="id" value={notification.id} />
-                            <button type="submit" className="text-[11px] font-medium text-muted-foreground hover:text-foreground">
+                            <SubmitButton
+                              variant="ghost"
+                              size="sm"
+                              className="h-auto px-0 text-[11px] font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
+                              pendingLabel="Marking"
+                            >
                               Mark as read
-                            </button>
+                            </SubmitButton>
                           </form>
                         ) : (
                           <span className="text-[10.5px] text-muted-foreground/70">Read</span>

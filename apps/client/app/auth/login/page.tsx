@@ -2,8 +2,8 @@ export const dynamic = "force-dynamic";
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ShieldCheck } from "lucide-react";
-import { Logo, GradientField, Alert } from "@meninges/ui";
+import { ShieldCheck } from "lucide-react";
+import { Monogram, GradientField, Alert } from "@meninges/ui";
 import { isSupabaseConfigured } from "@meninges/db/server";
 import { AuthForm } from "./auth-form";
 import { safeNextPath } from "@/lib/safe-next";
@@ -22,29 +22,20 @@ export default async function LoginPage({
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden">
       <GradientField variant="warm" />
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
-        <Link href="/" aria-label="Meninges Labs home">
-          <Logo />
-        </Link>
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground transition-colors hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden />
-          Back
-        </Link>
-      </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
         <div className="w-full max-w-[420px]">
           <div className="rounded-[22px] border border-border bg-surface/95 p-6 shadow-[0_28px_70px_-40px_rgba(23,23,23,0.45)] backdrop-blur sm:p-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
-              Client workspace
-            </p>
-            <h1 className="mt-3 text-[30px] leading-tight sm:text-[34px]">Welcome back.</h1>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-foreground">
-              Your business workspace, all in one place.
-            </p>
+            <div className="flex flex-col items-center text-center">
+              <Monogram className="size-16 shadow-[0_10px_30px_-12px_rgba(23,23,23,0.45)]" />
+              <h1 className="mt-4 font-display text-[26px] leading-tight tracking-[-0.02em]">Meninges Labs.</h1>
+              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+                Client portal
+              </p>
+              <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                Sign in to your workspace.
+              </p>
+            </div>
 
             {!configured ? (
               <Alert tone="warning" title="Authentication is not configured" className="mt-6">

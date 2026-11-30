@@ -20,6 +20,17 @@ export async function createClient(formData: FormData): Promise<void> {
   if (!parsed.success) {
     redirect(`/clients?error=${encodeURIComponent(parsed.error.issues[0]?.message ?? "Invalid client.")}`);
   }
+
+  // Double-click guard: a repeated submit within two minutes reuses the row.
+  const { data: duplicate } = await admin
+    .from("clients")
+    .select("id")
+    .eq("created_by", user.id)
+    .ilike("business_name", parsed.data.businessName)
+    .gte("created_at", new Date(Date.now() - 120_000).toISOString())
+    .limit(1)
+    .maybeSingle<{ id: string }>();
+  if (duplicate) redirect("/clients?created=1");
   const { data: client, error } = await admin
     .from("clients")
     .insert({

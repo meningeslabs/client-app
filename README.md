@@ -2,8 +2,8 @@
 
 Production-oriented monorepo for the Meninges Labs client workspace and internal admin portal.
 
-- **Client portal:** https://app.meninges.com
-- **Admin portal:** https://admin.meninges.com
+- **Client portal:** https://app.meningeslabs.com
+- **Admin portal:** https://admin.meningeslabs.com
 - **Repository:** https://github.com/meningeslabs/client-app
 
 > Current status: the application builds and its core money, contract and signature logic is unit-tested. Authentication, RLS and live payments are implemented but **not yet verified against real Supabase/Razorpay credentials** in this environment. See [Known limitations](#known-limitations).
@@ -39,8 +39,8 @@ It deliberately does **not** expose admin routes to clients or allow clients to 
 ```
 meninges-labs/
 ├─ apps/
-│  ├─ client/          Next.js client portal (app.meninges.com)
-│  └─ admin/           Next.js admin portal (admin.meninges.com)
+│  ├─ client/          Next.js client portal (app.meningeslabs.com)
+│  └─ admin/           Next.js admin portal (admin.meningeslabs.com)
 ├─ packages/
 │  ├─ ui/              design tokens, primitives, graphics (shadcn-style local components)
 │  └─ db/              Supabase clients, schema types, money, contract, payments, Sarvam mapping
@@ -95,20 +95,22 @@ npm run build       # both
 
 ## 4. Environment variables
 
-Copy `.env.example` to `.env.local` for development. On Vercel, set them per project.
+Copy `.env.example` to `.env.local` **inside each app** (`apps/client/.env.local` and `apps/admin/.env.local`). Next.js only reads env files from the app directory that owns `next.config.ts`; a single file at the repo root is not loaded. On Vercel, set them per project.
 
 | Variable | Public? | Purpose |
 | --- | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Public | Canonical client origin. Production: `https://app.meninges.com`; development: `http://localhost:3000`. |
-| `NEXT_PUBLIC_ADMIN_URL` | Public | Admin origin. Production: `https://admin.meninges.com`; development: `http://localhost:3001`. |
+| `NEXT_PUBLIC_APP_URL` | Public | Canonical client origin. Production: `https://app.meningeslabs.com`; development: `http://localhost:3000`. |
+| `NEXT_PUBLIC_ADMIN_URL` | Public | Admin origin. Production: `https://admin.meningeslabs.com`; development: `http://localhost:3001`. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anon key (RLS protects data). |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Secret** | Server-only privileged writes after authorization. Never prefix with `NEXT_PUBLIC_`. |
 | `NEXT_PUBLIC_RAZORPAY_KEY_ID` | Public | Razorpay key id used by checkout. |
 | `RAZORPAY_KEY_SECRET` | **Secret** | Server order creation and checkout signature verification. |
 | `RAZORPAY_WEBHOOK_SECRET` | **Secret** | Raw-body webhook signature verification. |
-| `SARVAM_API_KEY` | **Secret** | Reserved. No outbound Sarvam API call is implemented. |
-| `SARVAM_WEBHOOK_SECRET` | **Secret** | Inbound call webhook shared secret. |
+| `SARVAM_API_KEY` | **Secret** | Voice Agents API key, sent as `X-API-Key`. Server-only. |
+| `SARVAM_ORG_ID` | Server config | Sarvam organization id (Voice Agents base paths). |
+| `SARVAM_WORKSPACE_ID` | Server config | Sarvam workspace id. |
+| `SARVAM_WEBHOOK_SECRET` | **Secret** | HMAC signing secret from the Sarvam webhook config. Without it every delivery is rejected. |
 | `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM` | **Secret** / config | Reserved for transactional email. Supabase Auth sends its own auth emails. |
 | `COMPANY_LEGAL_NAME` | Server config | Contract party name. Required before publishing. |
 | `COMPANY_ADDRESS` | Server config | Registered/contract address. Required before publishing. |
@@ -130,7 +132,8 @@ Never commit `.env.local` or any secret. `.gitignore` already excludes them.
 ```bash
 supabase link --project-ref <ref>
 supabase db push
-# or paste supabase/migrations/20261129000100_initial_schema.sql in the SQL editor
+# or paste supabase/migrations/20261129000100_initial_schema.sql and then
+# 20261129000200_sarvam_calls.sql in the SQL editor, in that order
 ```
 
 The migration creates all tables, enums, indexes, triggers, RLS policies and grants, including:
@@ -160,8 +163,8 @@ Admin access is checked server-side on every page and action (`requireAdmin`). M
 - Redirect allow list:
   - `http://localhost:3000/auth/callback`
   - `http://localhost:3001/auth/callback`
-  - `https://app.meninges.com/auth/callback`
-  - `https://admin.meninges.com/auth/callback`
+  - `https://app.meningeslabs.com/auth/callback`
+  - `https://admin.meningeslabs.com/auth/callback`
 - Email template should use `{{ .ConfirmationURL }}`.
 - Google OAuth authorised redirect URI is Supabase's callback (`https://<project-ref>.supabase.co/auth/v1/callback`), configured in Google Cloud.
 
@@ -172,7 +175,7 @@ After first sign-in, the client completes onboarding. Existing invitations or un
 ## 6. Razorpay setup
 
 1. Add test/live key id and secret to the environment.
-2. Set the webhook URL to `https://app.meninges.com/api/webhooks/razorpay` and subscribe to `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`.
+2. Set the webhook URL to `https://app.meningeslabs.com/api/webhooks/razorpay` and subscribe to `payment.captured`, `payment.failed`, `order.paid`, `refund.processed`.
 3. Copy the webhook secret to `RAZORPAY_WEBHOOK_SECRET`.
 
 Flow:
@@ -220,17 +223,57 @@ The admin offer builder configures: scope, deliverables, features, exclusions, t
 
 ---
 
-## 8. Sarvam integration boundary
+## 8. Sarvam Voice Agents integration
 
-Implemented:
+All Sarvam work runs inside the existing Next.js apps on Vercel and writes to the existing Supabase
+tables. There is no separate backend service, database or queue. Provider documentation was verified
+on 2026-11-29 against `https://docs.sarvam.ai/voice-agents/api`.
 
-- `agents` mapping by `sarvam_agent_id`
-- idempotent inbound webhook `POST /api/webhooks/sarvam`
-- tolerant payload normalisation (`packages/db/src/sarvam.ts`)
-- call log storage with answered/unanswered/failed/abandoned/voicemail distinction
-- recording availability flag; recordings/transcripts are not exposed
+Server modules:
 
-Not implemented: outbound Sarvam calls, deployment pause/resume and subscription-driven agent control. Endpoints and auth headers must be verified against official documentation first. The frontend never pauses or resumes an agent; subscription extension is recorded server-side only. Configure `SARVAM_WEBHOOK_SECRET` and the provider's webhook URL, and confirm the header name used by the provider.
+- `packages/db/src/sarvam.ts`: API client (`X-API-Key`), payload normalisation, HMAC verification,
+  deterministic call summaries, analytics maths.
+- `packages/db/src/sarvam-webhook.ts`: shared webhook handler used by both apps.
+- `apps/admin/lib/sarvam-admin.ts`: deployment sync, interaction import, analytics queries.
+
+Endpoints:
+
+| Endpoint | Auth | Purpose |
+| --- | --- | --- |
+| `POST /api/webhooks/sarvam` | HMAC (`Sarvam-Signature` + `Sarvam-Timestamp`) | Ingest a finished call: verify, de-duplicate by `interaction_id`, resolve the agent by `app_id` then `deployment_id`, upsert `call_logs`. |
+| `POST /api/sarvam/sync` | Admin session | List Sarvam deployments and attach them to already-mapped agents. |
+| `POST /api/sarvam/import` | Admin session | Pull one agent's interactions (`include_transcript=true`) into `call_logs`. |
+| `GET /api/sarvam/analytics` | Admin session | Call totals, answer rate, talk time and per-agent splits from `call_logs`. |
+| `GET /api/sarvam/calls/[id]` | Admin session | One call with summary, transcript and provider metadata. |
+
+The client app keeps `POST /api/webhooks/sarvam` as a compatibility alias; new Sarvam deployments
+should point at `https://admin.meningeslabs.com/api/webhooks/sarvam` (or whichever admin domain is live).
+
+Security and data handling:
+
+- Signature is HMAC-SHA256 over `<timestamp>.<raw body>`, compared in constant time; deliveries older
+  than five minutes are rejected. Unsigned inline-URL webhooks are not accepted.
+- No client policy exists on `webhook_events`; ingestion uses the service role only after verification.
+- Full caller phone numbers are not stored. `call_logs.user_contact_masked` keeps Sarvam's masked form;
+  metadata keeps a hash. Transcripts and summaries stay in Supabase and are readable only through the
+  admin app (clients already have RLS `select` on their own `call_logs` rows).
+- Summaries are deterministic digests of returned fields (direction, duration, turns, goal, end reason,
+  outcome). No LLM summary is generated, so nothing is invented.
+- `webhook_events` records every delivery with `processing_status` (`processed` / `skipped` / `failed`)
+  and the skip reason, which is the audit trail for unmapped agents.
+
+Admin UI: `/calls` lists recent calls and mapped agents, creates client/project mappings, syncs
+deployments and imports calls; `/calls/[id]` shows the summary, transcript and metadata.
+
+Known limits:
+
+- One page of 100 deployments and 100 interactions per import call (Sarvam caps 100 / 1000).
+- Analytics reads our own table, capped at 20,000 calls per range.
+- No recording download/playback: recordings stay in Sarvam and the UI only shows availability.
+- Outbound campaign creation, agent pause/resume and subscription-driven agent control are not
+  implemented.
+- Nothing here has been exercised against a live Sarvam workspace (no credentials); only signature,
+  normalisation and analytics logic are unit-tested.
 
 ---
 
@@ -252,8 +295,8 @@ Create **two Vercel projects** from the same repository:
 
 | Project | Root directory | Domain |
 | --- | --- | --- |
-| `meninges-client` | `apps/client` | `app.meninges.com` |
-| `meninges-admin` | `apps/admin` | `admin.meninges.com` |
+| `meningeslabs-client` | `apps/client` | `app.meningeslabs.com` |
+| `meningeslabs-admin` | `apps/admin` | `admin.meningeslabs.com` |
 
 For each project:
 

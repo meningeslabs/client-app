@@ -13,7 +13,7 @@ import type {
   Profile,
 } from "./types";
 
-export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meninges.com";
+export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meningeslabs.com";
 
 export function isSupabaseConfigured() {
   return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, FileSignature, FileText, LayoutDashboard } from "lucide-react";
+import { Building2, FileSignature, FileText, LayoutDashboard, PhoneCall, Sparkles } from "lucide-react";
 import { cn } from "@meninges/ui";
 
 const items = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/mira", label: "Mira", icon: Sparkles },
   { href: "/offers", label: "Offers", icon: FileText },
   { href: "/contracts", label: "Contracts", icon: FileSignature },
+  { href: "/calls", label: "Calls", icon: PhoneCall },
   { href: "/clients", label: "Clients", icon: Building2 },
 ];
 

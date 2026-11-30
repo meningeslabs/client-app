@@ -20,7 +20,7 @@ const code = JetBrains_Mono({
   display: "swap",
 });
 
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meninges.com";
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meningeslabs.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),

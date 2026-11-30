@@ -1,5 +1,6 @@
 export { cn } from "./cn";
 export * from "./components/button";
+export * from "./components/submit-button";
 export * from "./components/card";
 export * from "./components/badge";
 export * from "./components/page-header";

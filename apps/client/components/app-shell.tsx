@@ -6,6 +6,7 @@ import { SideNav, MobileNav } from "./side-nav";
 import { AccountMenu } from "./account-menu";
 import { OfflineBanner } from "./offline-banner";
 import { InstallPrompt } from "./install-prompt";
+import { InstallButton } from "./install-button";
 
 export function AppShell({
   workspace,
@@ -65,6 +66,7 @@ export function AppShell({
             Settings
           </Link>
           <AccountMenu workspace={workspace} initials={initials} variant="sidebar" />
+          <InstallButton />
         </div>
       </aside>
 
@@ -75,6 +77,7 @@ export function AppShell({
               <Logo size="sm" />
             </Link>
             <div className="flex items-center gap-1">
+              <InstallButton variant="mobile" />
               <Link
                 href="/notifications"
                 aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}

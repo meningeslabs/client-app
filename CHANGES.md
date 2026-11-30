@@ -137,12 +137,33 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 - [x] Repository initialised and committed locally (`faa8fd7`)
 - [x] Origin configured: `https://github.com/meningeslabs/client-app`
 - [!] Pushed to remote — blocked: HTTP 403, no permission for this account
-- [ ] Vercel client project + `app.meninges.com`
-- [ ] Vercel admin project + `admin.meninges.com`
+- [ ] Vercel client project + `app.meningeslabs.com`
+- [ ] Vercel admin project + `admin.meningeslabs.com`
 - [ ] Production env vars and callbacks
 - [ ] Production build/deployment verification
 
+### Phase 15 — Sarvam Voice Agents
+- [x] Provider API verified against docs (deployments, interactions, signed webhook)
+- [x] Server-side API client, normalisation, summaries and analytics
+- [x] Signed, replay-safe, idempotent webhook (`/api/webhooks/sarvam`)
+- [x] Admin agent/client/project mapping, sync, import and `/calls` pages
+- [x] Migration for transcript/summary/masked-contact columns
+- [x] Unit tests for signatures, normalisation, masking and analytics
+- [ ] Live webhook delivery and interaction import (needs Sarvam credentials/workspace)
+
 ## Change history
+
+### 2026-11-29 — Sarvam Voice Agents integration
+- Verified Sarvam Voice Agents API against official docs (deployments, analytics interactions, signed webhook payload).
+- Rebuilt `packages/db/src/sarvam.ts` as a real server client: `X-API-Key` auth, deployment listing, interaction listing with transcripts, documented payload normalisation, constant-time HMAC verification with a 5-minute replay window, deterministic summaries and analytics maths.
+- Added `packages/db/src/sarvam-webhook.ts` and admin `POST /api/webhooks/sarvam`; the client route now delegates to the same handler. Verification happens on the raw body before JSON parsing.
+- Ingestion de-duplicates on `interaction_id` through `webhook_events`, resolves agents by `app_id` then `deployment_id`, and stores masked contact details only.
+- Added admin API routes: `/api/sarvam/sync`, `/api/sarvam/import`, `/api/sarvam/analytics`, `/api/sarvam/calls/[id]`, all guarded by `requireAdmin` with JSON 401s.
+- Added admin `/calls` and `/calls/[id]`: analytics, agent/client/project mapping, deployment sync, call import, recent calls and transcript view.
+- Added migration `20261129000200_sarvam_calls.sql` (direction, language, transcript, summary, masked contact) plus a client/start index.
+- Added 10 unit tests for signature verification, normalisation, masking and analytics; total 23 tests.
+- Verified locally: typecheck (client + admin) ✅, 23 tests ✅, both production builds ✅.
+- **Not verified:** live Sarvam workspace calls/imports and webhook delivery (no credentials), Supabase migration application, Vercel deployment.
 
 ### 2026-11-29 — Initial implementation
 - Created monorepo and design system matching the supplied palette and typography direction.
@@ -161,8 +182,9 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 - Push attempted and blocked: remote returned HTTP 403 (permission denied for this GitHub account). No successful push is claimed.
 
 ## Known blockers
-- Supabase project URL/keys not provided.
+- Supabase project URL is known (`https://ijfpigeeqcnffsntwqhs.supabase.co`); anon key and service role key are not configured in the apps.
 - Razorpay test/live keys and webhook secret not provided.
+- Sarvam API key, org id, workspace id and webhook signing secret not provided.
 - Google OAuth credentials not provided.
 - GitHub/Vercel access not available in this environment.
 - No legal review of agreement clauses or policies.
@@ -172,7 +194,7 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 2. Configure Google/email auth and test callback/onboarding/invitation claim.
 3. Run Razorpay test-mode payment + webhook retry/idempotency test.
 4. Configure company details and publish a test agreement end-to-end.
-5. Configure Sarvam webhook against verified provider documentation.
+5. Add Sarvam credentials, create a signed webhook config in Sarvam, point it at `/api/webhooks/sarvam`, and verify a real call + import.
 6. Add admin project milestone/status management, persisted PDFs, invoices.
 7. Add CSP + rate limiting; run accessibility and performance audits.
 8. Commit and push verified changes; create both Vercel projects and verify domains.

@@ -309,6 +309,11 @@ export interface CallLog {
   status: "answered" | "unanswered" | "failed" | "abandoned" | "voicemail";
   outcome: string | null;
   recording_available: boolean;
+  direction: "inbound" | "outbound" | null;
+  language_name: string | null;
+  transcript: Array<{ role: "agent" | "user"; text: string }> | null;
+  summary: string | null;
+  user_contact_masked: string | null;
   metadata: Record<string, unknown> | null;
   created_at: string;
 }

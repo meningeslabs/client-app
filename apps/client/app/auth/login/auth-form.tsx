@@ -7,6 +7,8 @@ import { getSupabaseBrowser } from "@meninges/db/client";
 import { cn } from "@meninges/ui";
 
 export function AuthForm({ next, disabled }: { next: string; disabled: boolean }) {
+  // Google only renders when the provider is actually enabled in Supabase.
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1";
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "google" | "email" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -87,6 +89,8 @@ export function AuthForm({ next, disabled }: { next: string; disabled: boolean }
 
   return (
     <div className="space-y-5">
+      {googleEnabled ? (
+        <>
       <Button
         type="button"
         variant="outline"
@@ -115,6 +119,8 @@ export function AuthForm({ next, disabled }: { next: string; disabled: boolean }
         </span>
         <span className="h-px flex-1 bg-border" />
       </div>
+        </>
+      ) : null}
 
       <form onSubmit={signInWithEmail} className="space-y-2.5" noValidate>
         <label htmlFor="email" className="sr-only">

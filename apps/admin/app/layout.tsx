@@ -7,7 +7,7 @@ const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", disp
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.meninges.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.meningeslabs.com"),
   title: { default: "Meninges Labs Admin", template: "%s · Meninges Admin" },
   description: "Internal administration for Meninges Labs.",
   robots: { index: false, follow: false },
