@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Building2, Plus, Send } from "lucide-react";
+import { Building2, Plus, Send, Trash2 } from "lucide-react";
 import {
   Alert,
   Card,
@@ -14,7 +14,7 @@ import {
 } from "@meninges/ui";
 import { requireAdminSession } from "@/lib/session";
 import { formatDate } from "@/lib/format";
-import { createClient, inviteClientMember } from "./actions";
+import { createClient, deleteClient, inviteClientMember } from "./actions";
 
 export const metadata: Metadata = { title: "Clients" };
 export const dynamic = "force-dynamic";
@@ -25,7 +25,13 @@ type MemberRow = { client_id: string; role: string; profiles: { full_name: strin
 export default async function AdminClientsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; invited?: string; created?: string; notified?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    invited?: string;
+    created?: string;
+    notified?: string;
+    deleted?: string;
+  }>;
 }) {
   const params = await searchParams;
   const { db: admin } = await requireAdminSession();
@@ -62,6 +68,7 @@ export default async function AdminClientsPage({
         </Alert>
       ) : null}
       {params.notified ? <Alert tone="success" className="mb-4">In-app notification sent.</Alert> : null}
+      {params.deleted ? <Alert tone="success" className="mb-4">Client removed.</Alert> : null}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="space-y-3">
@@ -119,6 +126,26 @@ export default async function AdminClientsPage({
                         Invite
                       </SubmitButton>
                     </form>
+
+                    <details className="mt-3 border-t border-border pt-3">
+                      <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[11px] font-medium text-muted-foreground transition-colors hover:text-error">
+                        <Trash2 className="size-3.5" aria-hidden />
+                        Remove client
+                      </summary>
+                      <form
+                        action={deleteClient}
+                        className="mt-2 flex flex-wrap items-center justify-between gap-2"
+                      >
+                        <input type="hidden" name="clientId" value={client.id} />
+                        <p className="max-w-[34ch] text-[11px] leading-relaxed text-muted-foreground">
+                          Removes {client.business_name} and its projects, payments and calls. Cannot
+                          be undone.
+                        </p>
+                        <SubmitButton variant="danger" size="sm" pendingLabel="Removing">
+                          Remove
+                        </SubmitButton>
+                      </form>
+                    </details>
 
                     <form action="/clients" className="hidden">
                       <input type="hidden" name="clientId" value={client.id} />

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Github, Globe2, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Globe2, ShieldCheck } from "lucide-react";
 import { Logo, Card, CardBody, CardHeader, PageHeader, Badge } from "@meninges/ui";
 
 export const metadata: Metadata = { title: "About" };
@@ -69,10 +69,9 @@ export default function AboutPage() {
           <CardHeader title="Links" />
           <CardBody className="space-y-2 pt-3">
             {[
-              { href: "https://app.meninges.com", label: "Client workspace", icon: Globe2, external: true },
-              { href: "/settings/privacy", label: "Privacy Policy", icon: ShieldCheck },
-              { href: "/settings/terms", label: "Terms & Conditions", icon: ShieldCheck },
-              { href: "https://github.com/meningeslabs/client-app", label: "GitHub repository", icon: Github, external: true },
+              { href: "/dashboard", label: "Client workspace", icon: Globe2, external: false },
+              { href: "/settings/privacy", label: "Privacy Policy", icon: ShieldCheck, external: false },
+              { href: "/settings/terms", label: "Terms & Conditions", icon: ShieldCheck, external: false },
             ].map(({ href, label, icon: Icon, external }) => (
               <Link
                 key={label}

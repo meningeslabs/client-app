@@ -122,3 +122,48 @@ export async function adminNotifyClient(formData: FormData): Promise<void> {
   revalidatePath("/clients");
   redirect("/clients?notified=1");
 }
+
+export async function deleteClient(formData: FormData): Promise<void> {
+  const { db: admin, user } = await requireAdminSession();
+  const parsed = z.string().uuid().safeParse(formData.get("clientId"));
+  if (!parsed.success) {
+    redirect("/clients?error=Invalid%20client.");
+  }
+  const clientId = parsed.data;
+
+  // Offers and contracts use ON DELETE RESTRICT: check first so the failure is
+  // explained instead of surfacing a raw foreign-key error.
+  const [offers, contracts] = await Promise.all([
+    admin.from("offers").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+    admin.from("contracts").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+  ]);
+  if ((offers.count ?? 0) + (contracts.count ?? 0) > 0) {
+    redirect(
+      `/clients?error=${encodeURIComponent("This client has offers or contracts. Remove those first.")}`,
+    );
+  }
+
+  const { data: removed, error } = await admin
+    .from("clients")
+    .delete()
+    .eq("id", clientId)
+    .select("business_name")
+    .maybeSingle<{ business_name: string }>();
+  if (error) {
+    redirect(`/clients?error=${encodeURIComponent("Could not remove this client.")}`);
+  }
+
+  // client_id is deliberately omitted: the row is gone, so the FK would fail.
+  await recordAudit(admin, {
+    actorUserId: user.id,
+    clientId: null,
+    action: "admin.client_deleted",
+    entityType: "client",
+    entityId: clientId,
+    metadata: { business_name: removed?.business_name ?? null },
+  });
+
+  revalidatePath("/clients");
+  revalidatePath("/dashboard");
+  redirect("/clients?deleted=1");
+}

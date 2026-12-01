@@ -79,6 +79,14 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
     }
   }
 
+  // Grow with the message (up to 4 lines) instead of scrolling inside one row.
+  useEffect(() => {
+    const el = composer.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 112)}px`;
+  }, [input]);
+
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
