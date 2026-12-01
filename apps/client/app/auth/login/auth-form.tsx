@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import { Alert, Button, Spinner, inputStyles } from "@meninges/ui";
-import { getSupabaseBrowser } from "@meninges/db/client";
 import { cn } from "@meninges/ui";
 import { safeNextPath } from "@/lib/safe-next";
 
@@ -30,6 +29,8 @@ export function AuthForm({ disabled }: { disabled: boolean }) {
     setError(null);
     setStatus("google");
     try {
+      // Loaded on click: keeps supabase-js out of the first paint on this page.
+      const { getSupabaseBrowser } = await import("@meninges/db/client");
       const supabase = getSupabaseBrowser();
       if (!supabase) throw new Error("not configured");
       const { error: oauthError } = await supabase.auth.signInWithOAuth({
@@ -58,6 +59,7 @@ export function AuthForm({ disabled }: { disabled: boolean }) {
     }
     setStatus("email");
     try {
+      const { getSupabaseBrowser } = await import("@meninges/db/client");
       const supabase = getSupabaseBrowser();
       if (!supabase) throw new Error("not configured");
       const { error: otpError } = await supabase.auth.signInWithOtp({

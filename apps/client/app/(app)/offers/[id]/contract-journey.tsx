@@ -25,6 +25,7 @@ import {
 import type { ContractSnapshot } from "@meninges/db";
 import { formatINR } from "@meninges/db";
 import { acceptOffer, markContractViewed, markOfferViewed, signContract } from "@/app/(app)/offers/actions";
+import { SignaturePhoto } from "@/components/signature-photo";
 import { PayButton } from "@/components/payment-actions";
 import { formatDateTime } from "@/lib/format";
 
@@ -252,6 +253,7 @@ function ContractReader({
   const [electronicConsent, setElectronicConsent] = useState(false);
   const [signerName, setSignerName] = useState(defaultSignerName);
   const [signing, setSigning] = useState(false);
+  const [signaturePhoto, setSignaturePhoto] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const snapshot = contract.snapshot;
 
@@ -293,6 +295,7 @@ function ContractReader({
       signerName,
       consentAgreement: agreementConsent,
       consentElectronic: electronicConsent,
+      signaturePhoto,
     });
     setSigning(false);
     if (!result.ok) {
@@ -526,6 +529,7 @@ function ContractReader({
                     {signing ? "Signing…" : "Sign agreement"}
                   </Button>
                 </div>
+                <SignaturePhoto value={signaturePhoto} onChange={setSignaturePhoto} disabled={signing} />
                 {!readToEnd ? (
                   <p className="text-[10.5px] text-muted-foreground">
                     Scroll to the end of the agreement to enable signing ({Math.round(progress)}% reviewed).

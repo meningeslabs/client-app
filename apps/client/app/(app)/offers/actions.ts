@@ -11,6 +11,7 @@ import {
   recordAudit,
 } from "@meninges/db/server";
 import type { Contract, ContractSignature, Offer } from "@meninges/db";
+import { verifySignaturePhoto } from "@/lib/signature-check";
 
 type ActionResult = { ok: boolean; error?: string; projectId?: string };
 
@@ -207,6 +208,7 @@ export async function signContract(input: {
   signerName: string;
   consentAgreement: boolean;
   consentElectronic: boolean;
+  signaturePhoto?: string | null;
 }): Promise<ActionResult> {
   const session = await authorised();
   if (!session) return { ok: false, error: "Your session has expired. Sign in again." };
@@ -270,6 +272,32 @@ export async function signContract(input: {
   const signedAt = new Date().toISOString();
   const signerEmail = ctx.email || contract.content_snapshot.client.email;
 
+  // Optional paper signature photo: stored privately and checked by the vision
+  // model. A provider outage records "unverified" instead of blocking signing.
+  let photoPath: string | null = null;
+  let photoVerified: boolean | null = null;
+  if (input.signaturePhoto) {
+    const dataUrl = input.signaturePhoto;
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(dataUrl) || dataUrl.length > 3_500_000) {
+      return { ok: false, error: "That signature photo could not be used. Try taking it again." };
+    }
+    const path = `signatures/${contract.id}/${Date.now()}.jpg`;
+    const { error: uploadError } = await admin.storage
+      .from("images")
+      .upload(path, Buffer.from(dataUrl.split(",")[1] ?? "", "base64"), { contentType: "image/jpeg" });
+    if (uploadError) return { ok: false, error: "Could not upload the signature photo. Try again." };
+    const check = await verifySignaturePhoto(dataUrl);
+    if (check.isSignature === false) {
+      await admin.storage.from("images").remove([path]);
+      return {
+        ok: false,
+        error: "That photo does not look like a handwritten signature. Sign on plain paper and retake it.",
+      };
+    }
+    photoPath = path;
+    photoVerified = check.isSignature;
+  }
+
   // Unique(contract_id, signer_role) makes a duplicate submission safe.
   const { error: signatureError } = await admin.from("contract_signatures").insert({
     contract_id: contract.id,
@@ -290,6 +318,7 @@ export async function signContract(input: {
       authentication: "supabase_session",
       signer_role: ctx.membership?.role ?? "member",
       contract_version: contract.version,
+      ...(photoPath ? { signature_photo: photoPath, signature_photo_verified: photoVerified } : {}),
     },
   });
 
