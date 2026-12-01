@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "motion"],
+    // Keep the client router cache warm so back/forward and repeat navigation
+    // are instant instead of refetching every RSC payload. Mutations still
+    // call revalidatePath, which busts this immediately.
+    staleTimes: { dynamic: 30, static: 300 },
   },
 };
 

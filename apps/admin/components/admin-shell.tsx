@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import type { AdminUser } from "@meninges/db";
 import { Logo } from "@meninges/ui";
 import { AdminNav } from "./admin-nav";
+import { MiraDockLoader } from "./mira-dock-loader";
 
 export function AdminShell({
   user,
@@ -69,6 +70,8 @@ export function AdminShell({
           {children}
         </main>
       </div>
+
+      <MiraDockLoader />
     </div>
   );
 }

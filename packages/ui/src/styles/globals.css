@@ -7,23 +7,23 @@
    the product comes from here — no scattered hex values in components.
 --------------------------------------------------------------------------- */
 :root {
-  --background: #f7f0e6;
-  --foreground: #171717;
+  --background: #f4ebdd;
+  --foreground: #141210;
   --surface: #ffffff;
-  --surface-foreground: #171717;
-  --surface-muted: #fbf7f0;
+  --surface-foreground: #141210;
+  --surface-muted: #faf3e8;
   --primary: #b84b19;
-  --primary-foreground: #fff8f1;
-  --primary-soft: #f6e3d5;
-  --secondary: #263b59;
-  --secondary-foreground: #f5f7fa;
-  --muted: #efe6d9;
-  --muted-foreground: #6b6359;
-  --accent: #64748b;
+  --primary-foreground: #fffaf4;
+  --primary-soft: #f3dcc8;
+  --secondary: #22344e;
+  --secondary-foreground: #f7f9fc;
+  --muted: #ece0ce;
+  --muted-foreground: #57503f;
+  --accent: #55657a;
   --accent-foreground: #ffffff;
-  --border: #e4d9c9;
-  --border-strong: #d5c6b1;
-  --input: #d9cbb7;
+  --border: #ddceba;
+  --border-strong: #c9b69b;
+  --input: #d3c2ac;
   --ring: #b84b19;
   --success: #2f6b4f;
   --success-soft: #e4efe8;
@@ -326,4 +326,21 @@ a:active .card-surface {
   a:hover .card-surface {
     transform: none;
   }
+}
+
+/* Living canvas: a warm wash plus fine grain, so white cards sit crisply instead of blending into a pale page. */
+body {
+  background-image: radial-gradient(120% 85% at 50% -25%, #fffdf8 0%, transparent 58%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: radial-gradient(rgba(104, 86, 60, 0.18) 0.5px, transparent 0.6px);
+  background-size: 3px 3px;
 }

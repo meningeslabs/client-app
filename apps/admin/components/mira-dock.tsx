@@ -1,0 +1,279 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import Link from "next/link";
+import { ArrowUp, FileText, RotateCcw, Sparkles, X } from "lucide-react";
+import { cn } from "@meninges/ui";
+
+type Client = { id: string; business_name: string };
+type Turn = { role: "user" | "assistant"; content: string };
+type Offer = { id: string; title: string; reference: string; total_paise: number };
+
+const inr = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
+});
+
+const suggestions = [
+  "Website for a pump dealer, 85k, 2 revisions, 3 weeks",
+  "AI receptionist for a dental clinic, 1.2L, launch next month",
+  "What would you price a 3-page site with blog at?",
+];
+
+export function MiraDock({ clients, configured }: { clients: Client[]; configured: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [offers, setOffers] = useState<Offer[]>([]);
+  const [input, setInput] = useState("");
+  const [clientId, setClientId] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    composer.current?.focus();
+    function onKey(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
+  }, [turns, pending, open]);
+
+  async function send(text: string, event?: FormEvent) {
+    event?.preventDefault();
+    const message = text.trim();
+    if (!message || pending) return;
+
+    setError(null);
+    setInput("");
+    const next: Turn[] = [...turns, { role: "user", content: message }];
+    setTurns(next);
+    setPending(true);
+
+    try {
+      const response = await fetch("/api/mira", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: next.slice(-12), clientId: clientId || undefined }),
+      });
+      const data = (await response.json()) as { reply?: string; offer?: Offer; error?: string };
+      if (!response.ok || !data.reply) {
+        setError(data.error ?? "Mira could not reply. Try again.");
+        return;
+      }
+      setTurns((current) => [...current, { role: "assistant", content: data.reply! }]);
+      if (data.offer) setOffers((current) => [data.offer!, ...current]);
+    } catch {
+      setError("Network error. Check your connection and try again.");
+    } finally {
+      setPending(false);
+      composer.current?.focus();
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      void send(input);
+    }
+  }
+
+  function reset() {
+    setTurns([]);
+    setOffers([]);
+    setError(null);
+    setInput("");
+    composer.current?.focus();
+  }
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-label={open ? "Close Mira" : "Ask Mira"}
+        aria-expanded={open}
+        className={cn(
+          "fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_18px_40px_-16px_rgba(184,75,25,0.75)] ring-1 ring-black/5 transition-transform duration-200 ease-out hover:scale-105 active:scale-95",
+          open && "scale-0 opacity-0",
+        )}
+      >
+        <Sparkles className="size-5" aria-hidden />
+      </button>
+
+      {open ? (
+        <div
+          role="dialog"
+          aria-label="Mira, offer assistant"
+          className="animate-pop fixed bottom-4 right-4 z-50 flex h-[min(640px,calc(100dvh-2rem))] w-[min(420px,calc(100vw-2rem))] flex-col overflow-hidden rounded-[18px] border border-border bg-surface shadow-[0_40px_90px_-40px_rgba(38,59,89,0.55)]"
+        >
+          <header className="flex items-center gap-2.5 border-b border-border px-3.5 py-3">
+            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <Sparkles className="size-4" aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[13px] font-semibold leading-tight">Mira</p>
+              <p className="truncate text-[10.5px] text-muted-foreground">
+                {configured ? "Offer assistant · saves drafts" : "Not configured · add DEEPSEEK_API_KEY"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={reset}
+              aria-label="New chat"
+              className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-foreground active:scale-95"
+            >
+              <RotateCcw className="size-3.5" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close"
+              className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-foreground active:scale-95"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </header>
+
+          <div ref={scroller} className="flex-1 overflow-y-auto scrollbar-slim px-3.5 py-3.5">
+            {turns.length === 0 ? (
+              <div className="flex h-full flex-col justify-center gap-3">
+                <span className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary">
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-[13.5px] font-semibold">Tell Mira what to build.</p>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-muted-foreground">
+                    Describe the job, the price and the client. She drafts the offer — nothing is sent
+                    until you review it.
+                  </p>
+                </div>
+                <div className="space-y-1.5">
+                  {suggestions.map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => void send(suggestion)}
+                      disabled={!configured}
+                      className="w-full rounded-[10px] border border-border bg-background px-2.5 py-2 text-left text-[11.5px] leading-snug text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground disabled:opacity-50"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {turns.map((turn, index) => (
+                  <div
+                    key={index}
+                    className={cn("flex", turn.role === "user" ? "justify-end" : "justify-start")}
+                  >
+                    <div
+                      className={cn(
+                        "max-w-[85%] whitespace-pre-wrap rounded-[14px] px-3 py-2 text-[12.5px] leading-relaxed",
+                        turn.role === "user"
+                          ? "rounded-br-[4px] bg-primary text-primary-foreground"
+                          : "rounded-bl-[4px] bg-secondary text-secondary-foreground",
+                      )}
+                    >
+                      {turn.content}
+                    </div>
+                  </div>
+                ))}
+                {pending ? (
+                  <div className="flex items-center gap-1.5 rounded-[14px] rounded-bl-[4px] bg-secondary px-3 py-2.5 text-secondary-foreground w-fit">
+                    <span className="sr-only">Mira is drafting</span>
+                    {[0, 150, 300].map((delay) => (
+                      <span
+                        key={delay}
+                        className="size-1.5 animate-bounce rounded-full bg-current opacity-60"
+                        style={{ animationDelay: `${delay}ms`, animationDuration: "900ms" }}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                {error ? (
+                  <p role="alert" className="rounded-[10px] bg-error-soft px-2.5 py-2 text-[11.5px] text-error">
+                    {error}
+                  </p>
+                ) : null}
+              </div>
+            )}
+          </div>
+
+          {offers.length > 0 ? (
+            <div className="border-t border-border bg-background/60 px-3.5 py-2">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                Drafts this session
+              </p>
+              <ul className="mt-1 space-y-1">
+                {offers.slice(0, 3).map((offer) => (
+                  <li key={offer.id}>
+                    <Link
+                      href={`/offers/${offer.id}`}
+                      className="flex items-center gap-2 rounded-[8px] px-1 py-1 text-[11.5px] transition-colors hover:bg-black/[0.04]"
+                    >
+                      <FileText className="size-3.5 shrink-0 text-primary" aria-hidden />
+                      <span className="min-w-0 flex-1 truncate">{offer.title}</span>
+                      <span className="shrink-0 tabular-nums text-muted-foreground">
+                        {inr.format(offer.total_paise / 100)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <form onSubmit={(event) => void send(input, event)} className="border-t border-border p-2.5">
+            <div className="flex items-end gap-2 rounded-[13px] border border-border bg-background px-2.5 py-2 transition-colors focus-within:border-primary/45">
+              <textarea
+                ref={composer}
+                rows={1}
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={onKeyDown}
+                placeholder={configured ? "Describe the offer…" : "Add DEEPSEEK_API_KEY to enable Mira"}
+                disabled={!configured || pending}
+                className="max-h-28 min-h-[24px] flex-1 resize-none bg-transparent text-[12.5px] leading-relaxed outline-none placeholder:text-muted-foreground/70 disabled:opacity-60"
+              />
+              <button
+                type="submit"
+                disabled={!configured || pending || !input.trim()}
+                aria-label="Send"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all duration-150 hover:brightness-110 active:scale-95 disabled:bg-muted disabled:text-muted-foreground"
+              >
+                <ArrowUp className="size-4" aria-hidden />
+              </button>
+            </div>
+            <div className="mt-1.5 flex items-center gap-2 px-0.5">
+              <select
+                value={clientId}
+                onChange={(event) => setClientId(event.target.value)}
+                aria-label="Default client"
+                className="min-w-0 flex-1 bg-transparent text-[10.5px] text-muted-foreground outline-none"
+              >
+                <option value="">Client: let Mira ask</option>
+                {clients.map((client) => (
+                  <option key={client.id} value={client.id}>
+                    {client.business_name}
+                  </option>
+                ))}
+              </select>
+              <span className="shrink-0 text-[10px] text-muted-foreground/70">Enter to send</span>
+            </div>
+          </form>
+        </div>
+      ) : null}
+    </>
+  );
+}

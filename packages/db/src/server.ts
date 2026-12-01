@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import { createClient, type SupabaseClient, type User } from "@supabase/supabase-js";
@@ -62,15 +63,19 @@ export function getSupabaseAdmin(): SupabaseClient | null {
   );
 }
 
-export async function getSessionUser(): Promise<User | null> {
+/**
+ * Per-request memoised: layout, page and actions in the same render pass share
+ * one Supabase auth round trip instead of one per call site.
+ */
+export const getSessionUser = cache(async (): Promise<User | null> => {
   const supabase = await getSupabaseServer();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getUser();
   if (error) return null;
   return data.user ?? null;
-}
+});
 
-export async function getClientContext(): Promise<ClientContext | null> {
+export const getClientContext = cache(async (): Promise<ClientContext | null> => {
   const supabase = await getSupabaseServer();
   if (!supabase) return null;
   const { data: userData } = await supabase.auth.getUser();
@@ -104,11 +109,11 @@ export async function getClientContext(): Promise<ClientContext | null> {
         }
       : null,
   };
-}
+});
 
-export async function requireAdmin(): Promise<
+export const requireAdmin = cache(async (): Promise<
   { user: User; admin: AdminUser; db: SupabaseClient } | null
-> {
+> => {
   const user = await getSessionUser();
   const db = getSupabaseAdmin();
   if (!user || !db) return null;
@@ -119,7 +124,7 @@ export async function requireAdmin(): Promise<
     .maybeSingle<AdminUser>();
   if (!admin) return null;
   return { user, admin, db };
-}
+});
 
 export function hashContractSnapshot(snapshot: ContractSnapshot) {
   return createHash("sha256").update(canonicalContractJson(snapshot)).digest("hex");

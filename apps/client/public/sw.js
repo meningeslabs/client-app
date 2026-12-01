@@ -1,7 +1,7 @@
 /* Meninges Labs client portal service worker.
    Security rule: never cache /api, /auth or authenticated HTML. Only the
    public shell, offline page and immutable static assets are cached. */
-const VERSION = "ml-client-v1";
+const VERSION = "ml-client-v2";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];

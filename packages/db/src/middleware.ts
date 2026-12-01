@@ -36,6 +36,12 @@ export async function refreshSession(request: NextRequest): Promise<{
     },
   });
 
-  const { data } = await supabase.auth.getUser();
-  return { response, user: data.user ?? null };
+  // getSession() reads the JWT from cookies and only calls the network when the
+  // token actually needs refreshing. Real authorization is enforced by
+  // requireWorkspace/requireAdmin and RLS, so no round trip is lost here.
+  // shortcut: middleware trusts the cookie's signature-free payload for the
+  // redirect decision; re-check with getUser() if middleware ever becomes the
+  // sole authorization layer.
+  const { data } = await supabase.auth.getSession();
+  return { response, user: data.session?.user ?? null };
 }
