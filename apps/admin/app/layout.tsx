@@ -8,7 +8,7 @@ const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", displ
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_ADMIN_URL ?? "https://admin.meningeslabs.com"),
-  title: { default: "Meninges Labs Admin", template: "%s â€” Meninges Admin" },
+  title: { default: "Meninges Labs Admin", template: "%s — Meninges Admin" },
   description: "Internal administration for Meninges Labs.",
   robots: { index: false, follow: false },
   icons: {
