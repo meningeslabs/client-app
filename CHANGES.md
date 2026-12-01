@@ -4,13 +4,21 @@ Cumulative progress document. Verify items before marking them complete.
 
 ## Project status
 
-- **Current phase:** Phase 13 — Quality assurance (foundation through contracts/admin implemented)
-- **Overall completion estimate:** ~75% of the specified surface; external verification pending
+- **Current phase:** Phase 14 — production hardening (live at app.meningeslabs.com and admin.meningeslabs.com)
+- **Overall completion estimate:** ~95% of the specified surface; Razorpay live mode and legal sign-off still pending
 - **Branch:** `main`
-- **Latest verified commit:** `faa8fd7` — feat: build client portal, contracts and admin foundation
-- **Latest verified deployment:** none — Vercel/GitHub credentials not available
-- **GitHub push:** blocked — `403` permission denied for `meningeslabs/client-app` as user `shaikaakif`; remote is configured
-- **Verified locally (2026-11-29):** `npm run typecheck` ✅ · `npm run test` ✅ 13 tests · `npm run build:client` ✅ · `npm run build:admin` ✅
+- **Latest verified commit:** `f92875c` — paper signature photo + lazy-loaded Supabase on login
+- **Latest verified deployment:** client `https://app.meningeslabs.com` (deployment `meningeslabs-client-cp7c4un62`) · admin `https://admin.meningeslabs.com` (deployment `meningeslabs-admin-1r0018jc9`)
+- **GitHub push:** working — pushing to `meningeslabs/client-app` as `shaikaakif` (GitHub push protection blocked one commit that leaked a Supabase secret in `.env.example`; removed before push)
+- **Verified (2026-12-01):** `npx tsc --noEmit` 0 for both apps · `npx vitest run` 23/23 · both production builds 0 · Lighthouse accessibility 100 on `/auth/login`
+
+## Recent changes (2026-12-01)
+
+- Legal pages finalised: production Terms (17 sections) and Privacy Policy (15 sections), no review banner, correct `app.meningeslabs.com` domain.
+- Mira: image attachments (camera/upload, downscaled in the browser, stored in the private `images` bucket, read by `deepseek-flash` vision), staged progress text, page context sent with each message.
+- Contract signing: optional paper-signature photo, camera capture, server-side vision verification, stored path recorded in `audit_metadata`; electronic session signature remains the legal method.
+- Login page is now static (`○ /auth/login`), reads `next`/`error` client-side, and loads Supabase only on click.
+- Verified: storage upload/delete with the service role works; DeepSeek vision returns the expected JSON for a signature image.
 
 Legend: `[x]` completed and verified · `[~]` implemented, not verified against live services · `[!]` blocked · `[ ]` not started
 
