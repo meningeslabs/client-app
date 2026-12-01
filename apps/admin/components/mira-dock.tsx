@@ -21,6 +21,13 @@ const suggestions = [
   "What would you price a 3-page site with blog at?",
 ];
 
+const STAGES = [
+  "🔎 Reading your request…",
+  "🧠 Understanding the brief…",
+  "✍️ Drafting the offer…",
+  "📦 Saving the draft…",
+];
+
 export function MiraDock({ clients, configured }: { clients: Client[]; configured: boolean }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -29,6 +36,7 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
   const [clientId, setClientId] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stage, setStage] = useState(0);
   const scroller = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
 
@@ -47,6 +55,16 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" });
   }, [turns, pending, open]);
 
+  // Show what Mira is doing instead of an anonymous three-dot bounce.
+  useEffect(() => {
+    if (!pending) return;
+    setStage(0);
+    const timer = window.setInterval(() => {
+      setStage((current) => (current + 1) % STAGES.length);
+    }, 1800);
+    return () => window.clearInterval(timer);
+  }, [pending]);
+
   async function send(text: string, event?: FormEvent) {
     event?.preventDefault();
     const message = text.trim();
@@ -62,7 +80,11 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
       const response = await fetch("/api/mira", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ messages: next.slice(-12), clientId: clientId || undefined }),
+        body: JSON.stringify({
+          messages: next.slice(-12),
+          clientId: clientId || undefined,
+          context: window.location.pathname,
+        }),
       });
       const data = (await response.json()) as { reply?: string; offer?: Offer; error?: string };
       if (!response.ok || !data.reply) {
@@ -198,15 +220,14 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
                   </div>
                 ))}
                 {pending ? (
-                  <div className="flex items-center gap-1.5 rounded-[14px] rounded-bl-[4px] bg-secondary px-3 py-2.5 text-secondary-foreground w-fit">
-                    <span className="sr-only">Mira is drafting</span>
-                    {[0, 150, 300].map((delay) => (
-                      <span
-                        key={delay}
-                        className="size-1.5 animate-bounce rounded-full bg-current opacity-60"
-                        style={{ animationDelay: `${delay}ms`, animationDuration: "900ms" }}
-                      />
-                    ))}
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex w-fit items-center gap-2 rounded-[14px] rounded-bl-[4px] bg-secondary px-3 py-2.5 text-[12px] text-secondary-foreground"
+                  >
+                    <span key={stage} className="animate-fade-up">
+                      {STAGES[stage]}
+                    </span>
                   </div>
                 ) : null}
                 {error ? (

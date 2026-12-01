@@ -50,8 +50,10 @@ const modelReply = z.object({
 
 type ClientOption = { id: string; business_name: string };
 
-function systemPrompt(clients: ClientOption[], pinnedClientId?: string) {
+function systemPrompt(clients: ClientOption[], pinnedClientId?: string, context?: string) {
   return `You are Mira, the internal assistant for Meninges Labs (an AI/software studio). You work only inside the admin portal. You help the founder turn a rough request into a precise client offer.
+
+The founder is currently on the admin page: ${context || "/dashboard"}. Use this when they say "this tab", "here" or "this page".
 
 Available clients (use the exact id):
 ${clients.map((client) => `- ${client.business_name}: ${client.id}`).join("\n") || "(none yet)"}
@@ -69,7 +71,7 @@ Respond with JSON only, exactly:
 {"reply": string, "offer": null | {"clientId","title","projectType","description","scope","deliverables":[],"features":[],"exclusions":[],"timeline","amountRupees","discountRupees","taxRatePercent","advancePercent","monthlyRupees","revisionRounds","revisionFeeRupees","expiryDays"}}`;
 }
 
-export async function runMira(scope: { db: SupabaseClient; user: User }, input: { messages: MiraMessage[]; clientId?: string }) {
+export async function runMira(scope: { db: SupabaseClient; user: User }, input: { messages: MiraMessage[]; clientId?: string; context?: string }) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) throw new MiraError("Mira is not configured. Add DEEPSEEK_API_KEY in the admin environment.", 503);
 
@@ -86,9 +88,10 @@ export async function runMira(scope: { db: SupabaseClient; user: User }, input: 
     body: JSON.stringify({
       model: "deepseek-flash",
       temperature: 0.2,
+      max_tokens: 1100,
       response_format: { type: "json_object" },
       messages: [
-        { role: "system", content: systemPrompt(options, input.clientId) },
+        { role: "system", content: systemPrompt(options, input.clientId, input.context) },
         ...input.messages.slice(-12).map((message) => ({ role: message.role, content: message.content })),
       ],
     }),

@@ -1,5 +1,3 @@
-import { Alert } from "@meninges/ui";
-
 export function LegalDocument({
   title,
   updated,
@@ -18,11 +16,6 @@ export function LegalDocument({
         <h1 className="mt-2 text-[30px] leading-tight sm:text-[36px]">{title}</h1>
         <p className="mt-2 text-[11.5px] text-muted-foreground">Last updated: {updated}</p>
       </div>
-
-      <Alert tone="warning" title="Review draft" className="mb-5">
-        This document is a structured draft prepared for review. It is not legal advice and should
-        be reviewed by a qualified adviser before it is relied on as final.
-      </Alert>
 
       <div className="rounded-[16px] border border-border bg-surface p-5 shadow-card sm:p-8">
         {intro ? <p className="mb-5 text-[13.5px] leading-relaxed text-foreground">{intro}</p> : null}

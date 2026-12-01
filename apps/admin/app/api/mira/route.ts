@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   if (!scope) return apiError("Unauthorized", 401);
   if (!miraConfigured()) return apiError("Mira is not configured. Add DEEPSEEK_API_KEY to the admin project.", 503);
 
-  let body: { messages?: unknown; clientId?: unknown };
+  let body: { messages?: unknown; clientId?: unknown; context?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -32,9 +32,10 @@ export async function POST(request: Request) {
   }
 
   const clientId = typeof body.clientId === "string" && body.clientId ? body.clientId : undefined;
+  const context = typeof body.context === "string" ? body.context.slice(0, 120) : undefined;
 
   try {
-    const result = await runMira(scope, { messages, clientId });
+    const result = await runMira(scope, { messages, clientId, context });
     return Response.json(result, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     if (error instanceof MiraError) return apiError(error.message, error.status);
