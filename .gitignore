@@ -45,3 +45,5 @@ coverage/
 
 # supabase cli scratch
 supabase/.temp/
+
+lh-*.json
