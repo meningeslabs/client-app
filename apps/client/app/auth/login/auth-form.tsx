@@ -1,12 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import { Alert, Button, Spinner, inputStyles } from "@meninges/ui";
 import { getSupabaseBrowser } from "@meninges/db/client";
 import { cn } from "@meninges/ui";
+import { safeNextPath } from "@/lib/safe-next";
 
-export function AuthForm({ next, disabled }: { next: string; disabled: boolean }) {
+export function AuthForm({ disabled }: { disabled: boolean }) {
+  // Read on the client so the page itself can be served statically from the CDN.
+  const params = useSearchParams();
+  const next = safeNextPath(params.get("next") ?? undefined);
+  const callbackError = params.get("error");
   // Google only renders when the provider is actually enabled in Supabase.
   const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH === "1";
   const [email, setEmail] = useState("");
@@ -89,6 +95,8 @@ export function AuthForm({ next, disabled }: { next: string; disabled: boolean }
 
   return (
     <div className="space-y-5">
+      {callbackError ? <Alert tone="error">Sign-in could not be completed. Please try again.</Alert> : null}
+
       {googleEnabled ? (
         <>
       <Button

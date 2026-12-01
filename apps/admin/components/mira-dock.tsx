@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { ArrowUp, FileText, RotateCcw, Sparkles, X } from "lucide-react";
+import { ArrowUp, FileText, ImagePlus, RotateCcw, Sparkles, X } from "lucide-react";
 import { cn } from "@meninges/ui";
 
 type Client = { id: string; business_name: string };
-type Turn = { role: "user" | "assistant"; content: string };
+type Turn = { role: "user" | "assistant"; content: string; image?: string };
 type Offer = { id: string; title: string; reference: string; total_paise: number };
 
 const inr = new Intl.NumberFormat("en-IN", {
@@ -37,8 +37,47 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState(0);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  // Downscale to 1280px JPEG: a phone photo becomes ~150KB, fast to upload and
+  // well within DeepSeek's image limits.
+  async function toJpeg(source: File) {
+    const bitmap = await createImageBitmap(source);
+    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("canvas unavailable");
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    return canvas.toDataURL("image/jpeg", 0.82);
+  }
+
+  function pickFile(next: File | null) {
+    if (!next) return;
+    if (!next.type.startsWith("image/")) {
+      setError("Only images can be attached (JPG, PNG, WebP).");
+      return;
+    }
+    if (next.size > 12_000_000) {
+      setError("That image is over 12MB. Try a smaller photo.");
+      return;
+    }
+    setError(null);
+    setFile(next);
+    setPreview(URL.createObjectURL(next));
+  }
+
+  function clearFile() {
+    setFile(null);
+    setPreview(null);
+    if (fileInput.current) fileInput.current.value = "";
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -67,21 +106,40 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
 
   async function send(text: string, event?: FormEvent) {
     event?.preventDefault();
-    const message = text.trim();
-    if (!message || pending) return;
+    if (pending) return;
+    const message = text.trim() || (file ? "Look at this image and tell me what you'd build from it." : "");
+    if (!message) return;
 
     setError(null);
     setInput("");
-    const next: Turn[] = [...turns, { role: "user", content: message }];
-    setTurns(next);
     setPending(true);
 
     try {
+      let image: string | undefined;
+      if (file) {
+        try {
+          image = await toJpeg(file);
+        } catch {
+          setError("That image could not be read. Try a JPG or PNG.");
+          setPending(false);
+          return;
+        }
+      }
+
+      const next: Turn[] = [...turns, { role: "user", content: message, image }];
+      setTurns(next);
+      // Never resend old images: only the newest turn carries bytes.
+      const recent = next.slice(-12).map((turn, index, all) => ({
+        role: turn.role,
+        content: turn.content,
+        ...(image && index === all.length - 1 ? { image } : {}),
+      }));
+
       const response = await fetch("/api/mira", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
-          messages: next.slice(-12),
+          messages: recent,
           clientId: clientId || undefined,
           context: window.location.pathname,
         }),
@@ -97,6 +155,7 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
       setError("Network error. Check your connection and try again.");
     } finally {
       setPending(false);
+      clearFile();
       composer.current?.focus();
     }
   }
@@ -264,7 +323,38 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
           ) : null}
 
           <form onSubmit={(event) => void send(input, event)} className="border-t border-border p-2.5">
+            {preview ? (
+              <div className="mb-2 flex items-center gap-2 rounded-[10px] border border-border bg-surface p-1.5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={preview} alt="Attachment preview" className="size-10 rounded-[6px] object-cover" />
+                <span className="flex-1 truncate text-[11px] text-muted-foreground">Image attached</span>
+                <button
+                  type="button"
+                  onClick={clearFile}
+                  aria-label="Remove image"
+                  className="flex size-6 items-center justify-center rounded-full text-muted-foreground hover:bg-black/[0.05] hover:text-foreground"
+                >
+                  <X className="size-3.5" aria-hidden />
+                </button>
+              </div>
+            ) : null}
             <div className="flex items-end gap-2 rounded-[13px] border border-border bg-background px-2.5 py-2 transition-colors focus-within:border-primary/45">
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(event) => pickFile(event.target.files?.[0] ?? null)}
+              />
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={!configured || pending}
+                aria-label="Attach an image"
+                className="mb-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-black/[0.05] hover:text-primary disabled:opacity-40"
+              >
+                <ImagePlus className="size-4" aria-hidden />
+              </button>
               <textarea
                 ref={composer}
                 rows={1}
@@ -277,7 +367,7 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
               />
               <button
                 type="submit"
-                disabled={!configured || pending || !input.trim()}
+                disabled={!configured || pending || (!input.trim() && !file)}
                 aria-label="Send"
                 className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-all duration-150 hover:brightness-110 active:scale-95 disabled:bg-muted disabled:text-muted-foreground"
               >

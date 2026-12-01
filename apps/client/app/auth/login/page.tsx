@@ -1,23 +1,15 @@
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Monogram, GradientField, Alert } from "@meninges/ui";
 import { isSupabaseConfigured } from "@meninges/db/server";
 import { AuthForm } from "./auth-form";
 import { InstallButton } from "@/components/install-button";
-import { safeNextPath } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ next?: string; error?: string }>;
-}) {
-  const params = await searchParams;
-  const next = safeNextPath(params.next);
+export default function LoginPage() {
   const configured = isSupabaseConfigured();
 
   return (
@@ -55,14 +47,12 @@ export default async function LoginPage({
               </Alert>
             ) : null}
 
-            {params.error ? (
-              <Alert tone="error" className="mt-5">
-                Sign-in could not be completed. Please try again.
-              </Alert>
-            ) : null}
-
             <div className="mt-6">
-              <AuthForm next={next} disabled={!configured} />
+              <Suspense
+                fallback={<p className="text-center text-[12px] text-muted-foreground">Loading sign-in…</p>}
+              >
+                <AuthForm disabled={!configured} />
+              </Suspense>
             </div>
 
             <p className="mt-6 border-t border-border pt-5 text-center text-[11.5px] leading-relaxed text-muted-foreground">

@@ -60,6 +60,7 @@ ${clients.map((client) => `- ${client.business_name}: ${client.id}`).join("\n") 
 ${pinnedClientId ? `\nThe offer must use clientId ${pinnedClientId}.` : ""}
 
 Rules:
+- The founder may attach a photo (screenshot, whiteboard, reference design). Read it and fold what it shows into the brief.
 - Money is Indian rupees, whole numbers. GST default 18%. Advance default 50%.
 - Never invent a client id that is not listed.
 - Keep scope concrete, deliverables short and verb-first, features as client-facing capabilities, exclusions as explicit non-goals.
@@ -71,7 +72,7 @@ Respond with JSON only, exactly:
 {"reply": string, "offer": null | {"clientId","title","projectType","description","scope","deliverables":[],"features":[],"exclusions":[],"timeline","amountRupees","discountRupees","taxRatePercent","advancePercent","monthlyRupees","revisionRounds","revisionFeeRupees","expiryDays"}}`;
 }
 
-export async function runMira(scope: { db: SupabaseClient; user: User }, input: { messages: MiraMessage[]; clientId?: string; context?: string }) {
+export async function runMira(scope: { db: SupabaseClient; user: User }, input: { messages: MiraMessage[]; clientId?: string; context?: string; image?: string }) {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   if (!apiKey) throw new MiraError("Mira is not configured. Add DEEPSEEK_API_KEY in the admin environment.", 503);
 
@@ -92,7 +93,19 @@ export async function runMira(scope: { db: SupabaseClient; user: User }, input: 
       response_format: { type: "json_object" },
       messages: [
         { role: "system", content: systemPrompt(options, input.clientId, input.context) },
-        ...input.messages.slice(-12).map((message) => ({ role: message.role, content: message.content })),
+        ...input.messages.slice(-12).map((message, index, all) => {
+          // Only the newest turn can carry an image; older bytes are never replayed.
+          if (input.image && index === all.length - 1) {
+            return {
+              role: message.role,
+              content: [
+                { type: "text", text: message.content },
+                { type: "image_url", image_url: { url: input.image } },
+              ],
+            };
+          }
+          return { role: message.role, content: message.content };
+        }),
       ],
     }),
     signal: AbortSignal.timeout(45_000),
