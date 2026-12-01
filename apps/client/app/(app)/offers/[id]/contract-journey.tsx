@@ -440,7 +440,7 @@ function ContractReader({
                 <div>
                   <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-black/45">For Meninges Labs</p>
                   <img
-                    src="/assets/meninges-signature.jpeg"
+                    src="/assets/meninges-signature.png"
                     alt="Meninges Labs representative signature"
                     className="mt-2 h-16 w-auto max-w-full object-contain mix-blend-multiply"
                   />

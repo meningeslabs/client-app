@@ -440,7 +440,7 @@ export async function publishContract(formData: FormData): Promise<void> {
     consent_given: false,
     signed_at: now.toISOString(),
     document_hash: contentHash,
-    signature_reference: "meninges-signature.jpeg",
+    signature_reference: "meninges-signature.png",
     audit_metadata: {
       note: "Company signature image inserted by an administrator; distinct from the client's authenticated electronic signature.",
       added_by: user.id,

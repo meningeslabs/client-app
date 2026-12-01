@@ -208,7 +208,7 @@ Key rules:
 
 - The contract snapshot is generated server-side from the offer + `contract_config` and hashed with canonical JSON. The signature is bound to that hash and version.
 - The authoritative signing timestamp is generated on the server. Display times use `Asia/Kolkata`.
-- The company signature is an **inserted image** (`public/assets/meninges-signature.jpeg`) and is recorded as `authentication_method = inserted_signature_image`, distinct from the client's `authenticated_session` signature.
+- The company signature is an **inserted image** (`public/assets/meninges-signature.png`) and is recorded as `authentication_method = inserted_signature_image`, distinct from the client's `authenticated_session` signature.
 - Only the client can create its signature, through an authenticated server action. Signed contract content is immutable by trigger; signatures and audit events cannot be updated or deleted.
 - Contract auditing is append-only with hash chaining.
 - PDFs are generated on demand at `/api/contracts/[id]/pdf`, require membership, are sent with `Cache-Control: private, no-store`, and include the content hash and signature record. Drafts carry a preview watermark.

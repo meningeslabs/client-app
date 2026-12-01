@@ -220,9 +220,9 @@ export async function generateContractPdf(input: {
 
   let signatureImageDrawn = false;
   try {
-    const imagePath = path.join(process.cwd(), "public", "assets", "meninges-signature.jpeg");
+    const imagePath = path.join(process.cwd(), "public", "assets", "meninges-signature.png");
     const bytes = await readFile(imagePath);
-    const image = await pdf.embedJpg(bytes);
+    const image = await pdf.embedPng(bytes);
     const maxWidth = Math.min(150, columnWidth);
     const naturalHeight = (image.height / image.width) * maxWidth;
     // Cap the company signature to a compact strip so a full-size photo

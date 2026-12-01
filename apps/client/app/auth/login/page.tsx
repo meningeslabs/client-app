@@ -25,9 +25,11 @@ export default async function LoginPage({
       <GradientField variant="warm" />
 
       <header className="relative z-10 mx-auto flex w-full max-w-[1120px] items-center justify-between px-4 pt-4 sm:px-6">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-          Meninges Labs
-        </span>
+        <img
+          src="/brand/lockup-header.png"
+          alt="Meninges Labs"
+          className="h-8 w-auto"
+        />
         <InstallButton variant="header" />
       </header>
 
