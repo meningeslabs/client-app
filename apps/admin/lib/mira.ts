@@ -84,7 +84,7 @@ export async function runMira(scope: { db: SupabaseClient; user: User }, input: 
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
     body: JSON.stringify({
-      model: "deepseek-chat",
+      model: "deepseek-flash",
       temperature: 0.2,
       response_format: { type: "json_object" },
       messages: [

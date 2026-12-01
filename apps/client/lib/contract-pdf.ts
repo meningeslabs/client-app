@@ -223,8 +223,12 @@ export async function generateContractPdf(input: {
     const imagePath = path.join(process.cwd(), "public", "assets", "meninges-signature.jpeg");
     const bytes = await readFile(imagePath);
     const image = await pdf.embedJpg(bytes);
-    const targetWidth = Math.min(150, columnWidth);
-    const targetHeight = (image.height / image.width) * targetWidth;
+    const maxWidth = Math.min(150, columnWidth);
+    const naturalHeight = (image.height / image.width) * maxWidth;
+    // Cap the company signature to a compact strip so a full-size photo
+    // never dominates the signature block. Aspect ratio is preserved.
+    const targetHeight = Math.min(48, naturalHeight);
+    const targetWidth = (image.width / image.height) * targetHeight;
     page.drawImage(image, {
       x: MARGIN,
       y: signatureBaseY - 16 - targetHeight,

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Meninges Labs",
-    short_name: "Meninges",
+    name: "meningeslabs",
+    short_name: "meningeslabs",
     description:
       "Your Meninges Labs workspace: projects, offers, agreements and billing in one place.",
     id: "/",

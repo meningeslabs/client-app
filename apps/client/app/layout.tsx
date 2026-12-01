@@ -25,11 +25,25 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meningeslabs.com"
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "Meninges Labs — Client Workspace",
-    template: "%s · Meninges Labs",
+    default: "Meninges Labs â€” Client Workspace",
+    template: "%s Â· Meninges Labs",
   },
   description:
-    "Manage your projects, offers, agreements and billing with Meninges Labs.",
+    "Manage your projects, offers, agreements and billing with Meninges Labs."
+  openGraph: {
+    type: "website",
+    siteName: "Meninges Labs",
+    title: "Meninges Labs â€” Client Workspace",
+    description: "Manage your projects, offers, agreements and billing with Meninges Labs.",
+    url: appUrl,
+    images: [{ url: "/meninges-labs-lockup-tagline-orange.png", width: 1200, height: 630, alt: "Meninges Labs" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Meninges Labs â€” Client Workspace",
+    description: "Manage your projects, offers, agreements and billing with Meninges Labs.",
+    images: ["/meninges-labs-lockup-tagline-orange.png"],
+  },,
   applicationName: "Meninges Labs",
   appleWebApp: {
     capable: true,
