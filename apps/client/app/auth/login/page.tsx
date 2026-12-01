@@ -6,6 +6,7 @@ import { ShieldCheck } from "lucide-react";
 import { Monogram, GradientField, Alert } from "@meninges/ui";
 import { isSupabaseConfigured } from "@meninges/db/server";
 import { AuthForm } from "./auth-form";
+import { InstallButton } from "@/components/install-button";
 import { safeNextPath } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -22,6 +23,13 @@ export default async function LoginPage({
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden">
       <GradientField variant="warm" />
+
+      <header className="relative z-10 mx-auto flex w-full max-w-[1120px] items-center justify-between px-4 pt-4 sm:px-6">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+          Meninges Labs
+        </span>
+        <InstallButton variant="header" />
+      </header>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
         <div className="w-full max-w-[420px]">
