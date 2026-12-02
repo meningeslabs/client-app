@@ -373,16 +373,25 @@ export async function publishContract(formData: FormData): Promise<void> {
     redirect(`${back}?error=${encodeURIComponent("The executed agreement is immutable. Create a revised offer for changes.")}`);
   }
 
+  // Two queries, not an embed: client_members references auth.users, not
+  // profiles, so PostgREST cannot join them (PGRST200).
   const { data: clientMember } = await admin
     .from("client_members")
-    .select("user_id,profiles(full_name,email)")
+    .select("user_id")
     .eq("client_id", client.id)
     .order("created_at", { ascending: true })
     .limit(1)
-    .maybeSingle<{ user_id: string; profiles: { full_name: string | null; email: string | null } | null }>();
+    .maybeSingle<{ user_id: string }>();
+  const { data: clientProfile } = clientMember
+    ? await admin
+        .from("profiles")
+        .select("full_name,email")
+        .eq("id", clientMember.user_id)
+        .maybeSingle<{ full_name: string | null; email: string | null }>()
+    : { data: null };
 
   const company = getCompanyDetails();
-  if (!clientMember?.profiles?.email) {
+  if (!clientProfile?.email) {
     redirect(`${back}?error=${encodeURIComponent("Invite the client to the workspace before publishing the agreement.")}`);
   }
   const version = (latest?.version ?? 0) + 1;
@@ -394,8 +403,8 @@ export async function publishContract(formData: FormData): Promise<void> {
     offer,
     client: {
       businessName: client.business_name,
-      authorizedName: clientMember?.profiles?.full_name ?? client.business_name,
-      email: clientMember?.profiles?.email ?? "",
+      authorizedName: clientProfile?.full_name ?? client.business_name,
+      email: clientProfile?.email ?? "",
     },
     provider: company,
     contractNumber,
