@@ -228,3 +228,11 @@ Verified: tsc 0 on both apps, vitest 23/23, client and admin production builds c
 - Admin /login is a static page served from the CDN, and middleware no longer runs on /login or /auth. Cold 5s load is now ~0.3s warm (x-vercel-cache HIT).
 
 Verified: tsc 0 both apps, both production builds compile, homepage returns 200 with no rupee amounts or pricing cards, admin login returns x-vercel-cache HIT.
+
+## 2026-12-02 - Public homepage: sign-in only, actual logo lockup
+
+- Removed every "Book a demo" and "See this live" CTA; the only public action is Client sign in, pointing at /auth/login.
+- Header and footer now render the orange monogram in a circle plus a serif wordmark instead of the flat rectangular lockup image.
+- Bottom section copy no longer asks for a discovery call; it points at the workspace and phone.
+
+Verified: tsc 0, client build compiles, live HTML contains no "Book a demo" / "See this live", monogram and /auth/login present.

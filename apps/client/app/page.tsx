@@ -26,9 +26,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://app.meningeslabs.com" },
 };
 
-const DEMO_MAILTO =
-  "mailto:info@meningeslabs.com?subject=Voice%20agent%20demo&body=Business%20name%3A%0AIndustry%3A%0AMonthly%20call%20volume%3A%0ALanguages%20needed%3A%0AWhat%20you%20want%20handled%3A";
-
 const SOLUTIONS = [
   {
     icon: PhoneIncoming,
@@ -135,19 +132,25 @@ export default function Page() {
 
       <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="shrink-0">
+          <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Meninges Labs home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/lockup-header.png" alt="Meninges Labs" className="h-8 w-auto" />
+            <img
+              src="/brand/monogram.png"
+              alt=""
+              className="size-11 rounded-full shadow-[0_8px_20px_-10px_rgba(184,75,25,0.65)] ring-1 ring-black/5"
+            />
+            <span className="font-display text-[17px] leading-none tracking-[-0.01em] sm:text-[19px]">
+              Meninges Labs
+            </span>
           </Link>
           <nav className="hidden items-center gap-6 text-[13px] font-medium text-muted-foreground md:flex" aria-label="Main">
             <a href="#solutions" className="hover:text-foreground">Voice solutions</a>
             <a href="#industries" className="hover:text-foreground">Industries</a>
             <a href="#how" className="hover:text-foreground">How it works</a>
-            <Link href="/auth/login" className="hover:text-foreground">Client sign in</Link>
           </nav>
-          <a href={DEMO_MAILTO} className={cn(buttonStyles({ size: "sm" }), "shrink-0")}>
-            Book a demo
-          </a>
+          <Link href="/auth/login" className={cn(buttonStyles({ size: "sm" }), "shrink-0")}>
+            Client sign in
+          </Link>
         </div>
       </header>
 
@@ -167,10 +170,10 @@ export default function Page() {
               and deliver better customer experiences — around the clock.
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href={DEMO_MAILTO} className={buttonStyles({ size: "lg" })}>
-                Book a demo
+              <Link href="/auth/login" className={buttonStyles({ size: "lg" })}>
+                Client sign in
                 <ArrowRight className="size-4" aria-hidden />
-              </a>
+              </Link>
               <a href="#solutions" className={buttonStyles({ variant: "outline", size: "lg" })}>
                 Explore voice solutions
               </a>
@@ -305,13 +308,6 @@ export default function Page() {
                   <p className="mt-3 rounded-lg border border-border bg-background px-3 py-2 text-[12.5px] italic text-muted-foreground">
                     {example}
                   </p>
-                  <a
-                    href={DEMO_MAILTO}
-                    className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-medium text-primary hover:underline"
-                  >
-                    See this live
-                    <ArrowRight className="size-3.5" aria-hidden />
-                  </a>
                 </article>
               ))}
             </div>
@@ -346,14 +342,14 @@ export default function Page() {
               Voice AI built around your business.
             </h2>
             <p className="mx-auto mt-4 max-w-[52ch] text-[15px] leading-relaxed text-muted-foreground">
-              Every business has different call volumes, workflows, languages and requirements. Book a discovery call to
-              discuss a suitable voice-agent solution — no template pricing, no guesswork.
+              Every business has different call volumes, workflows, languages and requirements. Sign in to
+              your workspace, or call us to discuss a suitable voice-agent solution.
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <a href={DEMO_MAILTO} className={buttonStyles({ size: "lg" })}>
-                Book a demo
+              <Link href="/auth/login" className={buttonStyles({ size: "lg" })}>
+                Client sign in
                 <ArrowRight className="size-4" aria-hidden />
-              </a>
+              </Link>
               <a href="tel:+917671979762" className={buttonStyles({ variant: "outline", size: "lg" })}>
                 Talk to our team
               </a>
@@ -366,7 +362,11 @@ export default function Page() {
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
           <div className="min-w-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/lockup-header.png" alt="Meninges Labs" className="h-7 w-auto" />
+            <img
+              src="/brand/monogram.png"
+              alt=""
+              className="size-10 rounded-full ring-1 ring-black/5"
+            />
             <p className="mt-3 max-w-[36ch] text-[12.5px] leading-relaxed text-muted-foreground">
               AI voice receptionists and voice agents for Indian businesses. We build the agent, you keep the
               relationship.
