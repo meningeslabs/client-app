@@ -236,3 +236,12 @@ Verified: tsc 0 both apps, both production builds compile, homepage returns 200 
 - Bottom section copy no longer asks for a discovery call; it points at the workspace and phone.
 
 Verified: tsc 0, client build compiles, live HTML contains no "Book a demo" / "See this live", monogram and /auth/login present.
+
+## 2026-12-02 - Launch hardening: signing errors, Mira removed, subscription lapse
+
+- Signing: `signContract` now checks the contract update result and returns a specific error (including the current status and a reference id) instead of silently leaving the agreement unexecuted when the write matches no rows or fails.
+- Mira removed entirely: dock component, loader, `/api/mira` route and `lib/mira.ts` deleted, `DEEPSEEK_API_KEY` dropped from `.env.example`. Admin `/api/mira` now returns 404.
+- Subscription lapse: new `GET /api/cron/subscriptions` (bearer `CRON_SECRET`, 401 otherwise) marks subscriptions past `expiry_date` as expired, pauses the linked agent, notifies the client and audits the change. Scheduled daily at 02:00 in `apps/admin/vercel.json`. Renewal in `packages/db/src/payments.ts` reactivates a paused agent.
+- Client delete verified end to end against production data with a throwaway client (created with a notification and an invitation, then deleted through the same order the action uses).
+
+Verified: tsc 0 both apps, both builds compile, cron returns 401 without the secret and 200 `{"ok":true,"expired":0}` with it, admin `/api/mira` 404, both login pages 200, live Razorpay key pair created a 100-paise order (`order_U7EVBMxm68kY2T`).
