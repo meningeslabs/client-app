@@ -153,6 +153,11 @@ export async function deleteClient(formData: FormData): Promise<void> {
     );
   }
 
+  // Clear non-financial dependants first so no cascade rule can block a
+  // delete that the guard above already approved.
+  await admin.from("notifications").delete().eq("client_id", clientId);
+  await admin.from("invitations").delete().eq("client_id", clientId);
+
   const { data: removed, error } = await admin
     .from("clients")
     .delete()
@@ -160,7 +165,10 @@ export async function deleteClient(formData: FormData): Promise<void> {
     .select("business_name")
     .maybeSingle<{ business_name: string }>();
   if (error) {
-    redirect(`/clients?error=${encodeURIComponent("Could not remove this client.")}`);
+    redirect(`/clients?error=${encodeURIComponent(`Could not remove this client: ${error.message}`)}`);
+  }
+  if (!removed) {
+    redirect(`/clients?error=${encodeURIComponent("That client no longer exists.")}`);
   }
 
   // client_id is deliberately omitted: the row is gone, so the FK would fail.
