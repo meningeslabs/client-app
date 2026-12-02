@@ -20,7 +20,8 @@ export const metadata: Metadata = { title: "Clients" };
 export const dynamic = "force-dynamic";
 
 type ClientRow = { id: string; business_name: string; business_type: string | null; created_at: string };
-type MemberRow = { client_id: string; role: string; profiles: { full_name: string | null; email: string | null } | null };
+type MemberRow = { client_id: string; user_id: string; role: string };
+type ProfileRow = { id: string; full_name: string | null; email: string | null };
 
 export default async function AdminClientsPage({
   searchParams,
@@ -36,11 +37,15 @@ export default async function AdminClientsPage({
   const params = await searchParams;
   const { db: admin } = await requireAdminSession();
 
-  const [{ data: clients }, { data: members }, { data: projects }] = await Promise.all([
+  const [{ data: clients }, { data: members }, { data: profiles }, { data: projects }] = await Promise.all([
     admin.from("clients").select("id,business_name,business_type,created_at").order("created_at", { ascending: false }).returns<ClientRow[]>(),
-    admin.from("client_members").select("client_id,role,profiles(full_name,email)").returns<MemberRow[]>(),
+    admin.from("client_members").select("client_id,user_id,role").returns<MemberRow[]>(),
+    admin.from("profiles").select("id,full_name,email").returns<ProfileRow[]>(),
     admin.from("projects").select("id,client_id").returns<Array<{ id: string; client_id: string }>>(),
   ]);
+
+  // profiles and client_members both reference auth.users, so PostgREST cannot embed them.
+  const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
 
   const membersByClient = new Map<string, MemberRow[]>();
   for (const member of members ?? []) {
@@ -99,12 +104,15 @@ export default async function AdminClientsPage({
                       <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">Members</p>
                       {clientMembers.length ? (
                         <ul className="mt-1.5 space-y-1">
-                          {clientMembers.map((member, index) => (
+                          {clientMembers.map((member, index) => {
+                            const profile = profileById.get(member.user_id);
+                            return (
                             <li key={index} className="flex items-center justify-between gap-2 text-[11.5px]">
-                              <span>{member.profiles?.full_name ?? "Unnamed member"} · {member.profiles?.email ?? ""}</span>
+                              <span>{profile?.full_name ?? "Unnamed member"} · {profile?.email ?? ""}</span>
                               <span className="capitalize text-muted-foreground">{member.role}</span>
                             </li>
-                          ))}
+                            );
+                          })}
                         </ul>
                       ) : (
                         <p className="mt-1.5 text-[11px] text-muted-foreground">No sign-in member linked yet. Invite an email below.</p>

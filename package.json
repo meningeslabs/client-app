@@ -13,6 +13,7 @@
     "build:client": "npm run build -w @meninges/client",
     "build:admin": "npm run build -w @meninges/admin",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "check:embeds": "node scripts/check-embeds.mjs",
     "test": "vitest run",
     "lint": "npm run lint --workspaces --if-present"
   },
