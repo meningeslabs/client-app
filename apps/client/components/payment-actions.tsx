@@ -28,17 +28,20 @@ let scriptPromise: Promise<boolean> | null = null;
 function loadRazorpay(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);
-  if (!scriptPromise) {
-    scriptPromise = new Promise((resolve) => {
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.async = true;
-      script.onload = () => resolve(Boolean(window.Razorpay));
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  }
-  return scriptPromise;
+  const pending = new Promise<boolean>((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  }).then((ok) => {
+    // Never cache a failed load: the next click retries instead of dying.
+    if (!ok) scriptPromise = null;
+    return ok;
+  });
+  scriptPromise = pending;
+  return pending;
 }
 
 async function beginCheckout(paymentId: string) {
@@ -46,6 +49,7 @@ async function beginCheckout(paymentId: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ paymentId }),
+    signal: AbortSignal.timeout(20_000),
   });
   const payload = (await response.json().catch(() => ({}))) as {
     error?: string;

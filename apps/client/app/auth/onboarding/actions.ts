@@ -88,6 +88,7 @@ export async function completeOnboarding(
     .maybeSingle();
 
   let clientId = existingMembership?.client_id as string | undefined;
+  let createdClientId: string | undefined;
 
   if (!clientId) {
     const { data: invitation } = await admin
@@ -119,6 +120,7 @@ export async function completeOnboarding(
         return { error: "We could not create your workspace. Please try again." };
       }
       clientId = client.id;
+      createdClientId = client.id;
     }
 
     const { error: memberError } = await admin.from("client_members").insert({
@@ -126,7 +128,27 @@ export async function completeOnboarding(
       user_id: user.id,
       role: "owner",
     });
-    if (memberError) return { error: "We could not link your workspace. Please try again." };
+    if (memberError) {
+      // client_members_one_owner_idx makes a double submit fail here instead
+      // of creating a second workspace nobody can see.
+      if (memberError.code === "23505") {
+        const { data: raced } = await admin
+          .from("client_members")
+          .select("client_id")
+          .eq("user_id", user.id)
+          .limit(1)
+          .maybeSingle();
+        if (!raced?.client_id) {
+          return { error: "We could not link your workspace. Please try again." };
+        }
+        if (createdClientId) {
+          await admin.from("clients").delete().eq("id", createdClientId).eq("created_by", user.id);
+        }
+        clientId = raced.client_id;
+      } else {
+        return { error: "We could not link your workspace. Please try again." };
+      }
+    }
   }
 
   if (!clientId) return { error: "We could not create your workspace. Please try again." };

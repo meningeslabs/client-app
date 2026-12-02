@@ -10,6 +10,9 @@ describe("safeNextPath", () => {
   it("blocks open redirects and auth loops", () => {
     expect(safeNextPath("https://evil.example")).toBe("/dashboard");
     expect(safeNextPath("//evil.example")).toBe("/dashboard");
+    // Browsers turn "\" into "/", so this would become //evil.example.
+    expect(safeNextPath("/\\evil.example")).toBe("/dashboard");
+    expect(safeNextPath("/\\/evil.example")).toBe("/dashboard");
     expect(safeNextPath("/auth/login")).toBe("/dashboard");
     expect(safeNextPath("")).toBe("/dashboard");
   });

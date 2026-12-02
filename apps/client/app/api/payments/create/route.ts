@@ -132,6 +132,21 @@ export async function POST(request: Request) {
     description = `Subscription recharge — ${subscription.plan_name ?? "monthly plan"}`;
   }
 
+  // Reuse the open order. A superseded order stays payable at Razorpay, so
+  // minting a second one is how a capture ends up with no ledger row.
+  if (payment.status === "processing" && payment.razorpay_order_id) {
+    return NextResponse.json({
+      orderId: payment.razorpay_order_id,
+      keyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      amount: payment.amount_paise,
+      currency: "INR",
+      paymentId: payment.id,
+      description: `${description} A� ${formatINR(payment.amount_paise)}`,
+      name: "Meninges Labs",
+      email: ctx.email,
+    });
+  }
+
   try {
     const order = await createRazorpayOrder({
       amountPaise: payment.amount_paise,
@@ -143,12 +158,23 @@ export async function POST(request: Request) {
       },
     });
 
+    const previousOrders = Array.isArray(
+      (payment.notes as Record<string, unknown> | null)?.order_ids,
+    )
+      ? ((payment.notes as Record<string, unknown>).order_ids as string[])
+      : [];
+
     await admin
       .from("payments")
       .update({
         razorpay_order_id: order.id,
         status: "processing",
-        notes: { ...(payment.notes ?? {}), checkout_opened_at: new Date().toISOString() },
+        notes: {
+          ...(payment.notes ?? {}),
+          // Keep every order id so a late capture can still be reconciled.
+          order_ids: [...previousOrders, order.id],
+          checkout_opened_at: new Date().toISOString(),
+        },
       })
       .eq("id", payment.id)
       .in("status", ["pending", "processing", "failed"]);

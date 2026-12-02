@@ -104,13 +104,9 @@ export async function acceptOffer(offerId: string): Promise<ActionResult> {
   }
 
   const now = new Date().toISOString();
-  const { error: acceptError } = await admin
-    .from("offers")
-    .update({ status: "accepted", accepted_at: now, viewed_at: offer.viewed_at ?? now })
-    .eq("id", offer.id)
-    .in("status", ["sent", "viewed"]);
-  if (acceptError) return { ok: false, error: "We could not record your acceptance. Please try again." };
 
+  // Create the project BEFORE flipping the offer. If this half fails the offer
+  // is still acceptable, so a retry recovers instead of dead-ending the client.
   let projectId: string | undefined;
   const { data: existingProject } = await admin
     .from("projects")
@@ -134,11 +130,33 @@ export async function acceptOffer(offerId: string): Promise<ActionResult> {
       })
       .select("id")
       .single();
-    if (projectError || !project) {
-      return { ok: false, error: "The offer was accepted, but your project could not be created. Contact support." };
+
+    if (projectError?.code === "23505") {
+      // A concurrent submit won; projects_offer_unique guarantees one project.
+      const { data: raced } = await admin
+        .from("projects")
+        .select("id")
+        .eq("offer_id", offer.id)
+        .limit(1)
+        .maybeSingle();
+      projectId = raced?.id;
+    } else if (projectError || !project) {
+      return { ok: false, error: "We could not create your project. Nothing was charged. Please try again." };
+    } else {
+      projectId = project.id;
     }
-    projectId = project.id;
   }
+
+  if (!projectId) {
+    return { ok: false, error: "We could not create your project. Please try again." };
+  }
+
+  const { error: acceptError } = await admin
+    .from("offers")
+    .update({ status: "accepted", accepted_at: now, viewed_at: offer.viewed_at ?? now })
+    .eq("id", offer.id)
+    .in("status", ["sent", "viewed"]);
+  if (acceptError) return { ok: false, error: "We could not record your acceptance. Please try again." };
 
   const { data: existingPayment } = await admin
     .from("payments")

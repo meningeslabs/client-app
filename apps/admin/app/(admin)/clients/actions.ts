@@ -131,15 +131,25 @@ export async function deleteClient(formData: FormData): Promise<void> {
   }
   const clientId = parsed.data;
 
-  // Offers and contracts use ON DELETE RESTRICT: check first so the failure is
-  // explained instead of surfacing a raw foreign-key error.
-  const [offers, contracts] = await Promise.all([
+  // Offers and contracts use ON DELETE RESTRICT, but payments, projects,
+  // agents and call_logs CASCADE. Deleting a client would silently erase
+  // financial and audit history, so any commercial record blocks deletion.
+  const [offers, contracts, payments, projects, calls] = await Promise.all([
     admin.from("offers").select("id", { count: "exact", head: true }).eq("client_id", clientId),
     admin.from("contracts").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+    admin.from("payments").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+    admin.from("projects").select("id", { count: "exact", head: true }).eq("client_id", clientId),
+    admin.from("call_logs").select("id", { count: "exact", head: true }).eq("client_id", clientId),
   ]);
-  if ((offers.count ?? 0) + (contracts.count ?? 0) > 0) {
+  const records =
+    (offers.count ?? 0) +
+    (contracts.count ?? 0) +
+    (payments.count ?? 0) +
+    (projects.count ?? 0) +
+    (calls.count ?? 0);
+  if (records > 0) {
     redirect(
-      `/clients?error=${encodeURIComponent("This client has offers or contracts. Remove those first.")}`,
+      `/clients?error=${encodeURIComponent("This client has offers, contracts, payments, projects or call records. Deletion is blocked so financial history is never erased.")}`,
     );
   }
 

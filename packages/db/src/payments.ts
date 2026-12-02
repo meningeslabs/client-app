@@ -79,6 +79,26 @@ export async function fetchRazorpayPayment(paymentId: string): Promise<RazorpayP
 export { verifyCheckoutSignature, verifyWebhookSignature } from "./signatures";
 
 /**
+ * Resolve a payment by its Razorpay order. A retry can supersede the order id,
+ * so the ids we recorded in notes.order_ids are matched too. Without this a
+ * capture on the abandoned order is unbookable.
+ */
+export async function findPaymentByOrder(db: SupabaseClient, orderId: string) {
+  const { data } = await db
+    .from("payments")
+    .select("*")
+    .eq("razorpay_order_id", orderId)
+    .maybeSingle<Payment>();
+  if (data) return data;
+  const { data: superseded } = await db
+    .from("payments")
+    .select("*")
+    .contains("notes", { order_ids: [orderId] })
+    .maybeSingle<Payment>();
+  return superseded ?? null;
+}
+
+/**
  * Single settlement path for checkout verification and webhooks. Idempotent:
  * a duplicate call for an already-successful payment is a no-op.
  */
@@ -92,12 +112,7 @@ export async function settleVerifiedPayment(
     rawMetadata?: Record<string, unknown>;
   },
 ): Promise<{ ok: boolean; reason?: string; payment?: Payment }> {
-  const { data: payment } = await db
-    .from("payments")
-    .select("*")
-    .eq("razorpay_order_id", input.orderId)
-    .maybeSingle<Payment>();
-
+  const payment = await findPaymentByOrder(db, input.orderId);
   if (!payment) return { ok: false, reason: "Unknown payment order" };
   if (payment.amount_paise !== input.amountPaise) {
     await db.from("audit_logs").insert({
@@ -117,19 +132,32 @@ export async function settleVerifiedPayment(
   if (payment.status === "successful") {
     return { ok: true, payment };
   }
+  // A refunded payment must never be re-settled by a replayed capture.
+  if (payment.status === "refunded") {
+    return { ok: false, reason: "Payment was refunded" };
+  }
 
   const now = new Date().toISOString();
-  await db
+  const { data: claimed } = await db
     .from("payments")
     .update({
       status: "successful",
+      razorpay_order_id: input.orderId,
       razorpay_payment_id: input.paymentId,
       paid_at: now,
       notes: { ...(payment.notes ?? {}), settled_via: input.source },
       updated_at: now,
     })
     .eq("id", payment.id)
-    .neq("status", "successful");
+    .neq("status", "successful")
+    .neq("status", "refunded")
+    .select("id");
+
+  // Conditional update is the lock: only the winner applies side effects, so
+  // a concurrent verify + webhook cannot extend the subscription twice.
+  if (!claimed || claimed.length === 0) {
+    return { ok: true };
+  }
 
   if (payment.payment_type === "advance" && payment.project_id) {
     await db

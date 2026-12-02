@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createHash } from "node:crypto";
 import { getSupabaseAdmin } from "@meninges/db/server";
-import { settleVerifiedPayment, verifyWebhookSignature } from "@meninges/db/payments";
+import { findPaymentByOrder, settleVerifiedPayment, verifyWebhookSignature } from "@meninges/db/payments";
 import type { Payment } from "@meninges/db";
 
 export const runtime = "nodejs";
@@ -74,11 +74,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const { data: payment } = await admin
-      .from("payments")
-      .select("*")
-      .eq("razorpay_order_id", entity.order_id)
-      .maybeSingle<Payment>();
+    const payment = await findPaymentByOrder(admin, entity.order_id);
 
     if (!payment) {
       await finish("skipped", "No matching local payment");

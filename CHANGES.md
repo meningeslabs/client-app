@@ -206,3 +206,17 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 6. Add admin project milestone/status management, persisted PDFs, invoices.
 7. Add CSP + rate limiting; run accessibility and performance audits.
 8. Commit and push verified changes; create both Vercel projects and verify domains.
+
+## 2026-12-02 - Audit remediation batch 1
+
+- safe-next: reject backslashes (open redirect) in client and admin; regression asserts added.
+- Permissions-Policy: camera=(self) so paper-signature capture can call getUserMedia.
+- Payments: reuse the open Razorpay order, record every order id, reconcile superseded orders, refuse to re-settle refunded payments, and claim settlement with a conditional update so verify plus webhook cannot double-extend a subscription.
+- Offers: project is created before acceptance, 23505 recovers the concurrent project, so a retry no longer dead-ends the client.
+- Admin: deleteClient is blocked while offers, contracts, payments, projects or call_logs exist.
+- Admin: updateOfferConfig rejects non-finite pricing (NaN bypassed every range check).
+- Sarvam webhook: raw phone number is never persisted; a stale processing claim is reclaimed after 10 minutes.
+- PWA: start_url /dashboard, service worker navigation timeout (v4), Razorpay script load retries after failure.
+- Migration 20261202000100 (NOT APPLIED): contract immutability beyond executed status, agents(deployment_id) index, one owned workspace per user.
+
+Verified: tsc 0 on both apps, vitest 23/23, client and admin production builds compile.

@@ -143,6 +143,8 @@ export function MiraDock({ clients, configured }: { clients: Client[]; configure
           clientId: clientId || undefined,
           context: window.location.pathname,
         }),
+        // Slightly above the 45s provider timeout so a hung call always ends.
+        signal: AbortSignal.timeout(90_000),
       });
       const data = (await response.json()) as { reply?: string; offer?: Offer; error?: string };
       if (!response.ok || !data.reply) {

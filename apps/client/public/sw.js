@@ -1,7 +1,7 @@
 /* Meninges Labs client portal service worker.
    Security rule: never cache /api, /auth or authenticated HTML. Only the
    public shell, offline page and immutable static assets are cached. */
-const VERSION = "ml-client-v3";
+const VERSION = "ml-client-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE = `${VERSION}-pages`;
 const PRECACHE = ["/offline", "/icons/icon-192.png", "/icons/icon-512.png"];
@@ -46,11 +46,26 @@ self.addEventListener("fetch", (event) => {
   // Navigations: network-first, offline fallback. Never cache authenticated HTML.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const cache = await caches.open(STATIC_CACHE);
-        const offline = await cache.match("/offline");
-        return offline ?? new Response("You are offline.", { status: 503, headers: { "Content-Type": "text/plain" } });
-      }),
+      (async () => {
+        // Cap the wait so a stalled network falls back instead of hanging.
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        try {
+          return await fetch(request, { signal: controller.signal });
+        } catch {
+          const cache = await caches.open(STATIC_CACHE);
+          const offline = await cache.match("/offline");
+          return (
+            offline ??
+            new Response("You are offline.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain" },
+            })
+          );
+        } finally {
+          clearTimeout(timer);
+        }
+      })(),
     );
     return;
   }

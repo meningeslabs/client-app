@@ -198,6 +198,15 @@ export async function updateOfferConfig(
   const monthly = Number(formData.get("monthlyRupees") ?? 0);
   const revisionRounds = Number(formData.get("revisionRounds") ?? 2);
   const revisionFee = rupeesToPaise(Number(formData.get("revisionFeeRupees") ?? 750));
+  // Number("") is 0 and Number("abc") is NaN; NaN slips past every `<` check
+  // below, so reject non-finite pricing before anything is computed.
+  if (
+    ![amountPaise, discountPaise, taxRate, advancePercent, monthly, revisionRounds, revisionFee].every(
+      Number.isFinite,
+    )
+  ) {
+    return { error: "Enter valid numbers for amount, tax and advance." };
+  }
   if (amountPaise < 100) return { error: "Enter a valid project amount." };
   if (taxRate < 0 || taxRate > 100 || advancePercent < 0 || advancePercent > 100) {
     return { error: "Tax and advance percentages must be between 0 and 100." };

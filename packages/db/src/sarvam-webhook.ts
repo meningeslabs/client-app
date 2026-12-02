@@ -42,12 +42,27 @@ export async function handleSarvamWebhook(request: Request): Promise<Response> {
   if (!admin) return json({ error: "Database is not configured." }, 503);
 
   // The interaction id is the idempotency key: Sarvam retries reuse it.
+  // Reclaim a claim left behind by a crash between insert and completion,
+  // otherwise the event stays "processing" and every retry is swallowed.
+  const staleBefore = new Date(Date.now() - 10 * 60_000).toISOString();
+  await admin
+    .from("webhook_events")
+    .delete()
+    .eq("provider", "sarvam")
+    .eq("event_id", call.callId)
+    .eq("processing_status", "processing")
+    .lt("created_at", staleBefore);
+
+  // Everywhere else phone numbers are masked; never persist the raw one.
+  const storedPayload = { ...(payload as Record<string, unknown>) };
+  delete storedPayload.user_phone_number;
+
   const { error: claimError } = await admin.from("webhook_events").insert({
     provider: "sarvam",
     event_id: call.callId,
     event_type: "call.completed",
     processing_status: "processing",
-    payload: payload as Record<string, unknown>,
+    payload: storedPayload,
   });
   if (claimError) {
     if (claimError.code === "23505") return json({ ok: true, duplicate: true });

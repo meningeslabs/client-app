@@ -7,7 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       "Your Meninges Labs workspace: projects, offers, agreements and billing in one place.",
     id: "/",
-    start_url: "/",
+    // Installed app opens the workspace, not the public marketing page.
+    start_url: "/dashboard",
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
