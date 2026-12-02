@@ -178,9 +178,15 @@ export async function settleVerifiedPayment(
   if (payment.payment_type === "recharge" && payment.subscription_id) {
     const { data: subscription } = await db
       .from("subscriptions")
-      .select("id,expiry_date,renewal_period_days,status")
+      .select("id,agent_id,expiry_date,renewal_period_days,status")
       .eq("id", payment.subscription_id)
-      .maybeSingle<{ id: string; expiry_date: string; renewal_period_days: number; status: string }>();
+      .maybeSingle<{
+        id: string;
+        agent_id: string | null;
+        expiry_date: string;
+        renewal_period_days: number;
+        status: string;
+      }>();
     if (subscription) {
       const base = new Date(subscription.expiry_date).getTime();
       const from = Math.max(base, Date.now());
@@ -189,8 +195,14 @@ export async function settleVerifiedPayment(
         .from("subscriptions")
         .update({ expiry_date: next, status: "active", updated_at: now })
         .eq("id", subscription.id);
-      // Agent deployment activation is intentionally not performed here; it is
-      // owned by the backend automation that controls the voice provider.
+      // A renewal brings back an agent that the lapse job paused.
+      if (subscription.agent_id) {
+        await db
+          .from("agents")
+          .update({ status: "active" })
+          .eq("id", subscription.agent_id)
+          .eq("status", "paused");
+      }
     }
   }
 

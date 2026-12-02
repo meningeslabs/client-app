@@ -352,11 +352,32 @@ export async function signContract(input: {
     .maybeSingle<Pick<ContractSignature, "id" | "signed_at">>();
 
   const effectiveExecutedAt = clientSignature?.signed_at ?? signedAt;
-  await admin
+  const { data: executedRows, error: executeError } = await admin
     .from("contracts")
     .update({ status: "executed", executed_at: effectiveExecutedAt })
     .eq("id", contract.id)
-    .in("status", ["published", "viewed", "awaiting_signature", "partially_signed"]);
+    .in("status", ["published", "viewed", "awaiting_signature", "partially_signed"])
+    .select("id");
+
+  if (executeError) {
+    return {
+      ok: false,
+      error: `Your signature was saved, but the agreement could not be finalised (${executeError.message}). Contact support with reference ${contract.id.slice(0, 8)}.`,
+    };
+  }
+  if (!executedRows || executedRows.length === 0) {
+    const { data: current } = await admin
+      .from("contracts")
+      .select("status")
+      .eq("id", contract.id)
+      .maybeSingle<{ status: string }>();
+    if (current?.status !== "executed") {
+      return {
+        ok: false,
+        error: `Your signature was saved, but the agreement is still "${current?.status ?? "unknown"}" and was not finalised. Contact support with reference ${contract.id.slice(0, 8)}.`,
+      };
+    }
+  }
 
   const { data: project } = await admin
     .from("projects")
