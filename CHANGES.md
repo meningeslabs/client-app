@@ -220,3 +220,11 @@ Legend: `[x]` completed and verified · `[~]` implemented, not verified against 
 - Migration 20261202000100 (NOT APPLIED): contract immutability beyond executed status, agents(deployment_id) index, one owned workspace per user.
 
 Verified: tsc 0 on both apps, vitest 23/23, client and admin production builds compile.
+
+## 2026-12-02 - Voice-agent positioning, Razorpay env, admin login speed
+
+- Public homepage rewritten for the voice-agent business: hero, six voice solutions, six industries, four-step process, language coverage with an explicit caveat, demo CTAs. All public pricing, GST wording and the generic website/software/automation services are gone. Authenticated offers, contracts and payments are untouched.
+- Razorpay NEXT_PUBLIC_RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET are now set on the Vercel client project for production, preview and development.
+- Admin /login is a static page served from the CDN, and middleware no longer runs on /login or /auth. Cold 5s load is now ~0.3s warm (x-vercel-cache HIT).
+
+Verified: tsc 0 both apps, both production builds compile, homepage returns 200 with no rupee amounts or pricing cards, admin login returns x-vercel-cache HIT.

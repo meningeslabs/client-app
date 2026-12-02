@@ -22,5 +22,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|assets).*)"],
+  // login/auth are public: keeping them out of middleware lets the CDN serve
+  // them instead of paying a serverless cold start before the form renders.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|assets|brand|login|auth).*)"],
 };

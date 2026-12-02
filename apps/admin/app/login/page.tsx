@@ -1,23 +1,17 @@
-export const dynamic = "force-dynamic";
-
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ArrowUpRight, ShieldAlert } from "lucide-react";
-import { Monogram, GradientField, Alert } from "@meninges/ui";
-import { isSupabaseConfigured, getSessionUser } from "@meninges/db/server";
+import { Monogram, GradientField } from "@meninges/ui";
+import { isSupabaseConfigured } from "@meninges/db/server";
 import { AdminLoginForm } from "./login-form";
-import { safeNextPath } from "@/lib/safe-next";
 
 export const metadata: Metadata = { title: "Admin sign in" };
 
-export default async function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string; next?: string }>;
-}) {
-  const params = await searchParams;
+// Static on purpose: the page must render from the CDN. A session check here
+// made every visit a cold serverless round trip before the form appeared.
+export default function AdminLoginPage() {
   const configured = isSupabaseConfigured();
-  const user = await getSessionUser();
   const clientUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://app.meningeslabs.com";
 
   return (
@@ -39,28 +33,10 @@ export default async function AdminLoginPage({
               </p>
             </div>
 
-            {params.error === "unauthorized" ? (
-              <Alert tone="error" className="mt-5" title="Access denied">
-                This account is not an administrator. Use an authorised account or contact the platform owner.
-              </Alert>
-            ) : null}
-            {params.error && params.error !== "unauthorized" ? (
-              <Alert tone="error" className="mt-5">Sign-in could not be completed. Please try again.</Alert>
-            ) : null}
-            {!configured ? (
-              <Alert tone="warning" className="mt-5" title="Supabase not configured">
-                Add the Supabase environment variables before signing in.
-              </Alert>
-            ) : null}
-            {user ? (
-              <Alert tone="info" className="mt-5" title="A session already exists">
-                Signed in as {user.email}. If this account is an administrator you can continue;
-                otherwise sign out and use an authorised account.
-              </Alert>
-            ) : null}
-
             <div className="mt-5">
-              <AdminLoginForm next={safeNextPath(params.next, "/dashboard")} disabled={!configured} />
+              <Suspense fallback={<div className="h-[188px]" aria-hidden />}>
+                <AdminLoginForm configured={configured} />
+              </Suspense>
             </div>
 
             <p className="mt-5 border-t border-border pt-4 text-center text-[11.5px] text-muted-foreground">

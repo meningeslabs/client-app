@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, Lock, Mail } from "lucide-react";
-import { Button, Spinner, inputStyles } from "@meninges/ui";
+import { Alert, Button, Spinner, inputStyles } from "@meninges/ui";
 import { getSupabaseBrowser } from "@meninges/db/client";
+import { safeNextPath } from "@/lib/safe-next";
 
-export function AdminLoginForm({ next, disabled }: { next: string; disabled: boolean }) {
+export function AdminLoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNextPath(params.get("next"), "/dashboard");
+  const authError = params.get("error");
+  const disabled = !configured;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -46,6 +51,18 @@ export function AdminLoginForm({ next, disabled }: { next: string; disabled: boo
 
   return (
     <form onSubmit={submit} className="space-y-2.5" noValidate>
+      {authError === "unauthorized" ? (
+        <Alert tone="error" title="Access denied">
+          This account is not an administrator. Contact the platform owner.
+        </Alert>
+      ) : authError ? (
+        <Alert tone="error">Sign-in could not be completed. Please try again.</Alert>
+      ) : null}
+      {disabled ? (
+        <Alert tone="warning" title="Supabase not configured">
+          Add the Supabase environment variables before signing in.
+        </Alert>
+      ) : null}
       <label htmlFor="admin-email" className="sr-only">
         Admin email address
       </label>
